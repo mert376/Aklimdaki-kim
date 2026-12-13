@@ -3318,37 +3318,27 @@ async function askGemini(promptText){
 async function thinkAsk(rawOverride){
   const raw=(rawOverride||$("#askq")?.value||"").trim();
   if(!raw||sg.qn>=soloCap()||sg.aiBusy)return;
-  const k=resolveQuestion(raw);
   const rawKey=norm(raw);
-  if(k&&sg.asked.has(k)){
-    sg.askError="Bu özelliği zaten sordun. Farklı bir özellik sorabilirsin.";
-    sg.pendingQuestion=raw;render();return;
-  }
   if(sg.userAskedRaw?.has(rawKey)){
-    sg.askError="Bu soruyu zaten sordun. Farklı şekilde sormayı dene.";
+    sg.askError="Bu soruyu zaten sordun. Farklı bir soru sormayı dene.";
     sg.pendingQuestion=raw;render();return;
   }
 
+  sg.aiBusy=true;sg.askError="";sg.pendingQuestion=raw;render();
   let answer="";
-  if(k){
-    answer=sg.secret.k.has(k)?"Evet":"Hayır";
-    sg.asked.add(k);
-  }else{
-    sg.aiBusy=true;sg.askError="";sg.pendingQuestion=raw;render();
-    try{
-      const prompt=`"Aklımdaki Kim?" oyununda gizli kişi: ${sg.secret.n}. Oyuncunun sorusu: "${raw}". Kişinin adını kesinlikle söylemeden, sadece şu 3 cevaptan birini ver: "Evet", "Hayır" veya "Bilmiyorum". Başka hiçbir kelime yazma.`;
-      const reply=await askGemini(prompt);
-      const r=norm(reply);
-      if(r.includes("evet"))answer="Evet";
-      else if(r.includes("hayir"))answer="Hayır";
-      else answer="Bilmiyorum";
-    }catch(e){
-      sg.aiBusy=false;
-      sg.askError="Yapay zeka şu an yanıt veremedi. Tekrar dene veya farklı bir soru sor.";
-      render();return;
-    }
+  try{
+    const prompt=`"Aklımdaki Kim?" oyununda gizli kişi: ${sg.secret.n}. Oyuncunun sorusu: "${raw}". Oyuncunun yazım hatalarını, kısaltmalarını ve günlük konuşma dilini anlayarak bu kişinin güncel bilgilerine göre soruyu değerlendir. Kişinin adını kesinlikle söylemeden, sadece şu 3 cevaptan birini ver: "Evet", "Hayır" veya "Bilmiyorum". Soru gerçekten Evet/Hayır ile cevaplanamayacak kadar alakasız veya belirsiz değilse mutlaka "Evet" veya "Hayır" de. Başka hiçbir kelime yazma.`;
+    const reply=await askGemini(prompt);
+    const r=norm(reply);
+    if(r.includes("evet"))answer="Evet";
+    else if(r.includes("hayir"))answer="Hayır";
+    else answer="Bilmiyorum";
+  }catch(e){
     sg.aiBusy=false;
+    sg.askError="Yapay zeka şu an yanıt veremedi. Tekrar dene veya farklı bir soru sor.";
+    render();return;
   }
+  sg.aiBusy=false;
 
   sg.askError="";sg.pendingQuestion="";
   sg.userAskedRaw.add(rawKey);
