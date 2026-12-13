@@ -1,5 +1,4 @@
 # Aklimdaki-kim
-Aklımdaki Kim?
 
 Aklımdaki Kim? is a web-based guessing game where you think of a person, and the game tries to figure out who it is.
 
