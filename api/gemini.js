@@ -150,12 +150,30 @@ const BUILDERS = {
   },
 };
 
+function sanitizeDetail(s) {
+  return String(s || "")
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[GIZLI]")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 180);
+}
+
+function makeApiError(status, code, message, detail = "") {
+  const err = new Error(message);
+  err.httpStatus = status;
+  err.code = code;
+  err.detail = sanitizeDetail(detail);
+  return err;
+}
+
 async function callGemini(prompt, temperature) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
+  let r;
   try {
-    const r = await fetch(url, {
+    r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
       body: JSON.stringify({
@@ -164,47 +182,104 @@ async function callGemini(prompt, temperature) {
       }),
       signal: controller.signal,
     });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data?.error?.message || `Gemini HTTP ${r.status}`);
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    return parts.filter((p) => !p?.thought).map((p) => p?.text || "").join("").trim();
+  } catch (e) {
+    if (e?.name === "AbortError") {
+      throw makeApiError(504, "GEMINI_TIMEOUT", "Gemini 25 saniye içinde yanıt vermedi (zaman aşımı).");
+    }
+    throw makeApiError(502, "GEMINI_NETWORK_ERROR", "Google Gemini sunucusuna bağlanılamadı.", e?.message);
   } finally {
     clearTimeout(timer);
   }
+
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const upMsg = data?.error?.message || `HTTP ${r.status}`;
+    if (r.status === 400) {
+      throw makeApiError(502, "GEMINI_BAD_REQUEST", `Gemini isteği reddetti (API anahtarı veya model adı hatalı olabilir: ${MODEL}).`, upMsg);
+    }
+    if (r.status === 401 || r.status === 403) {
+      throw makeApiError(502, "GEMINI_AUTH_ERROR", "Gemini API anahtarı geçersiz veya bu model için yetkisiz.", upMsg);
+    }
+    if (r.status === 404) {
+      throw makeApiError(502, "GEMINI_MODEL_NOT_FOUND", `Seçilen model bulunamadı (${MODEL}). GEMINI_MODEL değerini kontrol et.`, upMsg);
+    }
+    if (r.status === 429) {
+      throw makeApiError(429, "GEMINI_QUOTA_EXCEEDED", "Gemini API kota veya hız sınırı aşıldı. Biraz bekleyip tekrar dene.", upMsg);
+    }
+    if (r.status >= 500) {
+      throw makeApiError(502, "GEMINI_SERVER_ERROR", "Google Gemini sunucusu geçici bir hata verdi. Tekrar dene.", upMsg);
+    }
+    throw makeApiError(502, `GEMINI_HTTP_${r.status}`, `Gemini beklenmeyen bir hata döndürdü (HTTP ${r.status}).`, upMsg);
+  }
+
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const text = parts.filter((p) => !p?.thought).map((p) => p?.text || "").join("").trim();
+  if (!text) {
+    const reason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || "BOS_YANIT";
+    throw makeApiError(502, "GEMINI_EMPTY_REPLY", `Gemini yanıt üretmedi (sebep: ${reason}).`);
+  }
+  return text;
+}
+
+function sendErr(res, status, code, error, detail = "") {
+  const payload = { error, code };
+  if (detail) payload.detail = sanitizeDetail(detail);
+  return res.status(status).json(payload);
 }
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Sadece POST" });
+    return sendErr(res, 405, "METHOD_NOT_ALLOWED", "Yalnızca POST istekleri kabul edilir.");
   }
   if (ALLOWED_ORIGIN) {
     const origin = req.headers.origin || "";
-    if (origin && origin !== ALLOWED_ORIGIN) return res.status(403).json({ error: "İzin verilmeyen kaynak" });
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return sendErr(res, 403, "ORIGIN_FORBIDDEN", "Bu alan adından API erişimine izin verilmiyor.");
+    }
   }
-  if (!API_KEY) return res.status(500).json({ error: "Sunucu yapılandırılmamış (GEMINI_API_KEY yok)" });
+  if (!API_KEY) {
+    return sendErr(res, 500, "NO_API_KEY", "Sunucuda GEMINI_API_KEY ortam değişkeni tanımlı değil.");
+  }
 
   const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
-  if (rateLimited(ip)) return res.status(429).json({ error: "Çok fazla istek. Biraz bekleyip tekrar dene." });
+  if (rateLimited(ip)) {
+    return sendErr(res, 429, "RATE_LIMIT", "Çok fazla istek gönderildi. Bir dakika bekleyip tekrar dene.");
+  }
 
   let body = req.body;
   if (typeof body === "string") {
-    if (body.length > 20_000) return res.status(413).json({ error: "İstek çok büyük" });
+    if (body.length > 20_000) {
+      return sendErr(res, 413, "PAYLOAD_TOO_LARGE", "Gönderilen istek boyutu çok büyük.");
+    }
     try { body = JSON.parse(body); } catch { body = null; }
   }
-  const type = body?.type;
+  if (!body || typeof body !== "object") {
+    return sendErr(res, 400, "INVALID_JSON", "İstek gövdesi geçerli bir JSON değil.");
+  }
+  const type = body.type;
   const build = typeof type === "string" && Object.prototype.hasOwnProperty.call(BUILDERS, type) ? BUILDERS[type] : null;
-  if (!build) return res.status(400).json({ error: "Geçersiz istek türü" });
+  if (!build) {
+    return sendErr(res, 400, "INVALID_TYPE", "Geçersiz istek türü. index.html ile api/gemini.js sürümleri uyumsuz olabilir.");
+  }
 
   const job = build(body.data && typeof body.data === "object" ? body.data : {});
-  if (!job) return res.status(400).json({ error: "Eksik veri" });
+  if (!job) {
+    return sendErr(res, 400, "MISSING_DATA", "İstek verisi eksik veya hatalı.");
+  }
 
   try {
     const raw = await callGemini(job.prompt, job.temperature);
     return res.status(200).json({ reply: job.post(raw) });
   } catch (e) {
-    console.error("Gemini hatası:", e?.message || e);
-    return res.status(502).json({ error: "Yapay zeka şu an yanıt veremedi" });
+    console.error("Gemini hatası:", e?.code || "UNKNOWN", e?.message || e, e?.detail || "");
+    return sendErr(
+      res,
+      e?.httpStatus || 502,
+      e?.code || "GEMINI_UPSTREAM_ERROR",
+      e?.message || "Yapay zeka şu an yanıt veremedi.",
+      e?.detail || ""
+    );
   }
 }
