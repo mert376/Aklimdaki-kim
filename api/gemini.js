@@ -6,13 +6,13 @@
 //
 // Ortam değişkenleri (Vercel > Project > Settings > Environment Variables):
 //   GEMINI_API_KEY          (zorunlu)  Google AI Studio API anahtarı
-//   GEMINI_MODEL            (opsiyonel) ana model, varsayılan: gemini-3.5-flash
-//   GEMINI_FALLBACK_MODEL   (opsiyonel) yedek model, varsayılan: gemini-3.5-flash-lite
+//   GEMINI_MODEL            (opsiyonel) ana model, varsayılan: gemini-3.5-flash-lite
+//   GEMINI_FALLBACK_MODEL   (opsiyonel) yedek model, varsayılan: gemini-3.5-flash
 //   ALLOWED_ORIGIN          (opsiyonel) ör. https://aklimdakikim.vercel.app — ayarlanırsa
 //                           başka sitelerden gelen tarayıcı istekleri reddedilir.
 
-const PRIMARY_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
-const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash";
 const API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
 
@@ -32,40 +32,46 @@ function rateLimited(ip) {
   return arr.length > RATE_MAX;
 }
 
-// ---- Girdi temizleme
+// ---- Girdi ve çıktı temizleme
 const clip = (v, n) => String(v ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const stripMd = (s) =>
+  String(s ?? "")
+    .replace(/\*+([^*\n]+)\*+/g, "$1")
+    .replace(/^[\s"'“”*`]+|[\s"'“”*`]+$/g, "")
+    .trim();
 const clipList = (arr, maxItems, n) =>
   Array.isArray(arr) ? arr.slice(-maxItems).map((x) => clip(x, n)).filter(Boolean) : [];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-const CATS = { f1: "🏎️ Formula 1", nba: "🏀 NBA", fut: "⚽ Futbol", akt: "🎬 Aktör/Aktris", sar: "🎤 Şarkıcı", x: "🎲 Karışık" };
+const CATS = { f1: "Formula 1", nba: "NBA", fut: "Futbol", akt: "Aktör/Aktris", sar: "Şarkıcı", kur: "Kurgusal Karakterler", x: "Karışık" };
 const PICK_CAT_DESC = {
   f1: "Formula 1 pilotu (aktif veya eski dönemlerden gerçek bir F1 sürücüsü)",
   nba: "NBA basketbolcusu (aktif veya emekli gerçek bir NBA oyuncusu)",
   fut: "Futbolcu (aktif veya emekli, Türk veya yabancı gerçek bir futbolcu)",
   akt: "Sinema veya dizi oyuncusu / aktör / aktris (Türk veya yabancı gerçek bir oyuncu)",
   sar: "Şarkıcı veya müzisyen (grup adı değil, gerçek bir tekil sanatçı; Türk veya yabancı)",
-  x: "Sporcu (futbol, NBA, Formula 1 vb.), sinema/dizi oyuncusu veya şarkıcı/müzisyen (grup adı değil, gerçek bir tekil ünlü; Türk veya yabancı)",
+  kur: "Kurgusal karakter (dizi, film, video oyunu, çizgi roman veya anime dünyasından tekil bir kurgusal karakter; örn. Batman, Walter White, CJ, Luffy gibi)",
+  x: "Sporcu (futbol, NBA, Formula 1 vb.), sinema/dizi oyuncusu, şarkıcı/müzisyen ya da popüler bir kurgusal karakter (dizi, film, oyun veya anime)",
 };
 const PICK_DIFF_DESC = {
-  kolay: "KOLAY — Türkiye'de ve dünyada hemen herkesin adını duyduğu, çok popüler, ikonik bir yıldız.",
-  orta: "ORTA — İlgili alanı takip edenlerin rahatça tanıyacağı, bilinen popüler bir isim (ancak alanının en klişe ilk 3-5 isminden biri olmasın).",
-  zor: "ZOR — Daha az bilinen, niş, belirli bir dönem veya kitle tarafından tanınan, bulması deneyim gerektiren bir isim.",
-  imkansiz: "İMKÂNSIZ — Nadir bilinen, eski dönemlerden veya kıyıda kalmış ama gerçek ve Wikipedia sayfası bulunan, tahmin etmesi çok zor bir isim.",
+  kolay: "KOLAY — Türkiye'de ve dünyada hemen herkesin adını duyduğu, çok popüler, ikonik bir isim/karakter.",
+  orta: "ORTA — İlgili alanı takip edenlerin rahatça tanıyacağı, bilinen popüler bir isim/karakter (ancak alanının en klişe ilk 3-5 isminden biri olmasın).",
+  zor: "ZOR — Daha az bilinen, niş, belirli bir dönem veya kitle tarafından tanınan, bulması deneyim gerektiren bir isim/karakter.",
+  imkansiz: "İMKÂNSIZ — Nadir bilinen, eski dönemlerden veya kıyıda kalmış ama gerçek/resmi Wikipedia sayfası bulunan, tahmin etmesi çok zor bir isim/karakter.",
 };
 const PICK_VARIETY = [
-  "Farklı ülke ve kültürlerden bir isim seçebilirsin.",
-  "Hem aktif hem emekli/eski dönem isimler arasından beklenmedik ama seviyeye uygun bir seçim yap.",
-  "Hep aynı birkaç ülkeye bağlı kalma; Avrupa, Amerika, Türkiye, Güney Amerika veya Asya'dan seviyeye uygun birini düşünebilirsin.",
-  "2000'ler öncesi veya 2000'ler sonrası dönemlerden seviyeye uygun özgün bir seçim yap.",
-  "İlk akla gelen tek sıradan örneği değil, bu zorluk katmanını iyi temsil eden farklı bir ünlü seç.",
+  "Farklı ülke, evren ve kültürlerden bir seçim yapabilirsin.",
+  "Hem güncel hem eski dönemlerden beklenmedik ama seviyeye uygun bir seçim yap.",
+  "Hep aynı birkaç klişeye bağlı kalma; seviyeye uygun özgün bir isim/karakter düşün.",
+  "2000'ler öncesi veya 2000'ler sonrası dönemlerden seviyeye uygun farklı bir seçim yap.",
+  "İlk akla gelen tek sıradan örneği değil, bu zorluk katmanını iyi temsil eden farklı bir isim/karakter seç.",
 ];
 const OPENERS_X = [
-  "hangi alandan/meslekten olduğu (spor, müzik, sinema, internet vb.)",
+  "gerçek bir kişi mi yoksa kurgusal bir karakter mi olduğu",
+  "hangi alandan/meslekten olduğu (spor, müzik, sinema, oyun, anime vb.)",
   "hangi kıtadan veya ülkeden olduğu",
   "yaşadığı dönem veya aktif olduğu yıllar",
   "Türkiye'den mi yoksa yurt dışından mı olduğu",
-  "cinsiyeti veya yaş aralığı",
 ];
 const OPENERS_CAT = [
   "hangi ülkeden veya kıtadan olduğu",
@@ -74,17 +80,13 @@ const OPENERS_CAT = [
   "hangi dönemde (1990'lar, 2000'ler, 2010'lar, 2020'ler) öne çıktığı",
   "genç bir isim mi yoksa deneyimli/eski bir isim mi olduğu",
 ];
-
-const yesNo = (txt, allowUnknown) => {
-  const r = String(txt || "")
-    .toLocaleLowerCase("tr")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/ı/g, "i");
-  if (r.includes("evet")) return "Evet";
-  if (r.includes("hayir")) return "Hayır";
-  return allowUnknown ? "Bilmiyorum" : "Hayır";
-};
+const OPENERS_KUR = [
+  "hangi medyadan çıktığı (film, dizi, video oyunu, anime veya çizgi roman)",
+  "doğaüstü ya da süper güçlere sahip olup olmadığı",
+  "hikayenin ana kahramanı mı yoksa kötü/yan karakteri mi olduğu",
+  "gerçekçi modern bir dünyada mı yoksa fantastik/bilimkurgu evreninde mi yaşadığı",
+  "insan mı yoksa insan dışı bir varlık mı olduğu",
+];
 
 // ---- Prompt şablonları
 const BUILDERS = {
@@ -104,10 +106,11 @@ const BUILDERS = {
     if (mustGuess) {
       return {
         temperature: 0.4,
-        prompt: `"Aklımdaki Kim?" oyununda soru hakkın doldu.${catHint}${excl}\nÖnceki sorular ve cevaplar:\n${prevQ || "Henüz soru sorulmadı."}\nArtık soru soramazsın. Eldeki cevaplara göre en olası tek kişiyi tahmin et.\nYanıtını SADECE şu formatta ver:\nTAHMIN: <Kişi Adı Soyadı>\nBaşka hiçbir açıklama yazma.`,
+        prompt: `"Aklımdaki Kim?" oyununda soru hakkın doldu.${catHint}${excl}\nÖnceki sorular ve cevaplar:\n${prevQ || "Henüz soru sorulmadı."}\nArtık soru soramazsın. Eldeki cevaplara göre en olası tek kişiyi veya kurgusal karakteri tahmin et.\nYanıtını SADECE şu formatta ver:\nTAHMIN: <Ad>\nBaşka hiçbir açıklama yazma.`,
         post: (txt) => {
-          const g = txt.match(/TAHM[Iİiı]N\s*:\s*(.+)/i);
-          const name = clip((g ? g[1] : txt.split("\n")[0]).replace(/^["'“”]+|["'“”]+$/g, ""), 80);
+          const cleanTxt = txt.replace(/\*+([^*\n]+)\*+/g, "$1");
+          const g = cleanTxt.match(/TAHM[Iİiı]N\s*:\s*(.+)/i);
+          const name = clip(stripMd(g ? g[1] : cleanTxt.split("\n")[0]), 80);
           // Soru gibi görünen bir şey döndüyse tahmin sayma
           return name && !name.includes("?") && !/^SORU\s*:/i.test(name) ? `TAHMIN: ${name}` : "";
         },
@@ -117,62 +120,85 @@ const BUILDERS = {
     const forbidBlock = forbid.length
       ? `\nYASAKLI / DAHA ÖNCE SORULAN SORULAR (bunları, aynı anlama gelenleri veya benzerlerini KESİNLİKLE tekrar sorma):\n- ${forbid.join("\n- ")}`
       : "";
-    const opener = d.first ? ` İlk soru için şu açıdan başla: ${pick(cat === "x" ? OPENERS_X : OPENERS_CAT)}.` : "";
+    const openerPool = cat === "x" ? OPENERS_X : cat === "kur" ? OPENERS_KUR : OPENERS_CAT;
+    const opener = d.first ? ` İlk soru için şu açıdan başla: ${pick(openerPool)}.` : "";
     return {
       temperature: 0.9,
-      prompt: `"Aklımdaki Kim?" oyununda oyuncunun aklındaki kişiyi bulmaya çalışıyorsun.${catHint}${excl}${opener}\nÖnceki sorular ve cevaplar:\n${prevQ || "Henüz soru sorulmadı."}${forbidBlock}\nKurallar:\n1. Daha önce sorulmuş veya anlamca benzer hiçbir soruyu tekrar sorma.\n2. Önceki cevaplardan zaten kesinleşen bir şeyi (örneğin mesleği veya ülkesi belli olduysa başka meslek/ülke veya genel üst kategori) tekrar sorma.\n3. Kalan adayları en hızlı şekilde eleyecek tek, kısa ve net bir Evet/Hayır sorusu sor ya da eminsen tahmin et.\nYanıtını SADECE şu formatlardan birinde ver:\nSORU: <kısa evet/hayır sorusu>\nveya\nTAHMIN: <Kişi Adı Soyadı>\nBaşka hiçbir açıklama yazma.`,
+      prompt: `"Aklımdaki Kim?" oyununda oyuncunun aklındaki kişiyi veya kurgusal karakteri bulmaya çalışıyorsun.${catHint}${excl}${opener}\nÖnceki sorular ve cevaplar:\n${prevQ || "Henüz soru sorulmadı."}${forbidBlock}\nKurallar:\n1. Daha önce sorulmuş veya anlamca benzer hiçbir soruyu tekrar sorma.\n2. Önceki cevaplardan zaten kesinleşen bir şeyi (örneğin mesleği, evreni veya ülkesi belli olduysa başka meslek/ülke veya genel üst kategori) tekrar sorma.\n3. Kalan adayları en hızlı şekilde eleyecek tek, kısa ve net bir Evet/Hayır sorusu sor ya da eminsen tahmin et. Emoji kullanma.\nYanıtını SADECE şu formatlardan birinde ver:\nSORU: <kısa evet/hayır sorusu>\nveya\nTAHMIN: <Kişi veya Karakter Adı>\nBaşka hiçbir açıklama yazma.`,
       post: (txt) => {
-        const strip = (s) => s.replace(/^["'“”]+|["'“”]+$/g, "");
-        const g = txt.match(/TAHM[Iİiı]N\s*:\s*(.+)/i);
+        const cleanTxt = txt.replace(/\*+([^*\n]+)\*+/g, "$1");
+        const g = cleanTxt.match(/TAHM[Iİiı]N\s*:\s*(.+)/i);
         if (g) {
-          const name = clip(strip(g[1]), 80);
+          const name = clip(stripMd(g[1]), 80);
           return name ? `TAHMIN: ${name}` : "";
         }
-        const q = txt.match(/SORU\s*:\s*(.+)/i);
-        const question = clip(strip(q ? q[1] : txt.split("\n")[0]), 150);
+        const q = cleanTxt.match(/SORU\s*:\s*(.+)/i);
+        const question = clip(stripMd(q ? q[1] : cleanTxt.split("\n")[0]), 150);
         return question ? `SORU: ${question}` : "";
       },
     };
   },
 
-  // Bilgisayar birini tuttu; oyuncunun sorusunu cevapla
+  // Bilgisayar birini tuttu; oyuncunun sorusunu doğal ve çok kısa cevapla (isteğe bağlı Rol Yapma)
   answer(d) {
     const secret = clip(d.secret, 80);
     const question = clip(d.question, 120);
+    const roleplay = !!d.roleplay;
     if (!secret || !question) return null;
+    const prompt = roleplay
+      ? `"Aklımdaki Kim?" oyununda gizli kişi veya karakter sensin: "${secret}". Oyuncunun sorusu: "${question}".\nKurallar:\n1. Soruyu birinci tekil şahısla ("ben"), bu kişinin veya karakterin üslubuna ve tarzına bürünerek cevapla.\n2. Soruyu doğru bilgiyle ve doğal biçimde yanıtla (sadece katı Evet/Hayır demek zorunda değilsin; sorunun doğasına uygun kısa bir yanıt ver).\n3. Yanıtın ÇOK KISA olsun: en fazla 1 kısa cümle (5-8 kelime civarı).\n4. Kendi adını, soyadını, baş harflerini, açık edici lakabını veya adını doğrudan belli eden meşhur repliğini KESİNLİKLE yazma.\n5. Emoji kullanma. Sadece yanıt cümlesini yaz.`
+      : `"Aklımdaki Kim?" oyununda gizli kişi veya karakter: "${secret}". Oyuncunun sorusu: "${question}".\nOyuncunun yazım hatalarını, kısaltmalarını ve günlük konuşma dilini anlayarak güncel bilgilere göre soruyu yanıtla.\nKurallar:\n1. Yalnızca katı "Evet/Hayır" demek zorunda değilsin; soruya göre doğal ve net cevap ver (ör. "Kısmen, ama artık emekli.", "Hayır, tam tersi.", "Evet, özellikle 2010'larda.", "Evet.", "Hayır.").\n2. Yanıtın HER ZAMAN ÇOK KISA olsun: en fazla 1 kısa cümle (5-8 kelimeyi geçmesin).\n3. Gizli kişinin/karakterin adını, soyadını veya açık edici lakabını KESİNLİKLE söyleme.\n4. Emoji kullanma. Sadece kısa yanıtı yaz.`;
     return {
-      temperature: 0.1,
-      prompt: `"Aklımdaki Kim?" oyununda gizli kişi: ${secret}. Oyuncunun sorusu: "${question}". Oyuncunun yazım hatalarını, kısaltmalarını ve günlük konuşma dilini anlayarak bu kişinin güncel bilgilerine göre soruyu değerlendir. Kişinin adını kesinlikle söylemeden, sadece şu 3 cevaptan birini ver: "Evet", "Hayır" veya "Bilmiyorum". Soru gerçekten Evet/Hayır ile cevaplanamayacak kadar alakasız veya belirsiz değilse mutlaka "Evet" veya "Hayır" de. Başka hiçbir kelime yazma.`,
-      post: (txt) => yesNo(txt, true),
+      temperature: roleplay ? 0.65 : 0.3,
+      prompt,
+      post: (txt) => {
+        const line = stripMd(txt.split("\n").find((l) => l.trim()) || "");
+        return clip(line, 120) || "Bilmiyorum.";
+      },
     };
   },
 
-  // İpucu
+  // İpucu (isteğe bağlı Rol Yapma destekli)
   hint(d) {
     const secret = clip(d.secret, 80);
+    const roleplay = !!d.roleplay;
     if (!secret) return null;
     const prevHints = clipList(d.prevHints, 5, 200);
     const prev = prevHints.length ? ` Daha önce verdiğin ipuçlarını tekrar etme: ${prevHints.join(" | ")}.` : "";
+    const style = roleplay
+      ? ` Bu kişi/karakter sensin; birinci tekil şahısla ("ben") ve onun tarzıyla konuşarak`
+      : ` Oyuncuya yardımcı olacak`;
     return {
       temperature: 0.8,
-      prompt: `"Aklımdaki Kim?" oyununda gizli kişi: ${secret}. Bu kişinin adını, soyadını veya lakabını (ve bunların hiçbir parçasını) kesinlikle söylemeden, oyuncuya yardımcı olacak kısa ve tek cümlelik Türkçe bir ipucu ver.${prev} Sadece ipucu cümlesini yaz.`,
-      post: (txt) => clip(txt.split("\n").find((l) => l.trim()) || "", 220),
+      prompt: `"Aklımdaki Kim?" oyununda gizli kişi veya karakter: "${secret}". Adını, soyadını veya açık edici lakabını (ve bunların hiçbir parçasını) kesinlikle söylemeden,${style} kısa ve tek cümlelik Türkçe bir ipucu ver.${prev} Emoji kullanma. Sadece ipucu cümlesini yaz.`,
+      post: (txt) => clip(stripMd(txt.split("\n").find((l) => l.trim()) || ""), 200),
     };
   },
 
-  // Oyuncunun tahmini doğru mu?
+  // Oyuncunun tahmini doğru mu? Yanlışsa Sıcak/Soğuk tek satır yakınlık ipucu döndür
   check(d) {
     const secret = clip(d.secret, 80);
     const guess = clip(d.guess, 60);
     if (!secret || !guess) return null;
     return {
-      temperature: 0,
-      prompt: `"Aklımdaki Kim?" oyununda gizli kişi: "${secret}". Oyuncunun tahmini: "${guess}". Oyuncu bu kişiyi doğru mu tahmin etti? Sadece soyadını, sadece ilk adını (çok ayırt ediciyse), bilinen lakabını, kısaltmasını veya küçük yazım hatasıyla adını yazmış olsa bile (ör. "Hamilton", "CR7", "Mbape", "Messi", "The Rock", "Lebron") aynı kişiyi kastediyorsa "Evet" de. Farklı bir kişiyi veya belirsiz/alakasız bir şeyi yazdıysa "Hayır" de. Başka hiçbir kelime yazmadan sadece "Evet" veya "Hayır" yaz.`,
-      post: (txt) => yesNo(txt, false),
+      temperature: 0.2,
+      prompt: `"Aklımdaki Kim?" oyununda gizli kişi veya karakter: "${secret}". Oyuncunun tahmini: "${guess}".\n1. Oyuncu aynı kişiyi/karakteri tahmin ettiyse (sadece soyadı, çok ayırt edici ilk adı, gerçek/alter-ego adı, bilinen lakabı, kısaltması veya küçük yazım hatası dahil; ör. "Hamilton", "CR7", "Mbape", "The Rock", "Bruce Wayne", "Heisenberg", "CJ", "Luffy") SADECE şunu yaz:\nEVET\n2. Farklı bir kişi/karakter veya alakasız bir şey yazdıysa, Sıcak/Soğuk yakınlık derecesiyle birlikte tek satırda SADECE şu formatta yaz:\nHAYIR | <Çok sıcak / Sıcak / Ilık / Soğuk / Buz gibi>: <en fazla 7-8 kelimelik kısa yakınlık açıklaması>\nÖrnekler:\nHAYIR | Çok sıcak: Aynı ülkeden ve aynı dönemden.\nHAYIR | Ilık: Aynı alanda ama farklı nesilden.\nHAYIR | Buz gibi: Tamamen farklı bir dünyadan.\nKurallar: Gizli kişinin/karakterin adını, soyadını veya lakabını KESİNLİKLE söyleme. Emoji kullanma. Başka hiçbir şey yazma.`,
+      post: (txt) => {
+        const line = stripMd(txt.split("\n").find((l) => l.trim()) || "");
+        const low = line.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+        if (/^evet(?:\b|[.!,:;]|$)/.test(low)) return "EVET";
+        const bar = line.indexOf("|");
+        if (bar >= 0) {
+          const clue = clip(stripMd(line.slice(bar + 1)), 110);
+          return clue ? `HAYIR | ${clue}` : "HAYIR";
+        }
+        const stripped = clip(stripMd(line.replace(/^hay[ıi]r\s*[:\-–—]?\s*/i, "")), 110);
+        return stripped ? `HAYIR | ${stripped}` : "HAYIR";
+      },
     };
   },
 
-  // Bilgisayarın tutacağı gizli ünlüyü kategori ve zorluğa göre seç
+  // Bilgisayarın tutacağı gizli ünlüyü veya kurgusal karakteri kategori ve zorluğa göre seç
   pick(d) {
     const cat = Object.prototype.hasOwnProperty.call(PICK_CAT_DESC, d.cat) ? d.cat : "x";
     const diff = Object.prototype.hasOwnProperty.call(PICK_DIFF_DESC, d.difficulty) ? d.difficulty : "orta";
@@ -180,21 +206,25 @@ const BUILDERS = {
     const exclBlock = exclude.length
       ? `\nSON OYUNLARDA SEÇİLEN İSİMLER (bunları KESİNLİKLE tekrar seçme):\n- ${exclude.join("\n- ")}`
       : "";
+    const entityRule =
+      cat === "kur"
+        ? "1. Gerçek bir insan seçme; yalnızca dizi, film, video oyunu, çizgi roman veya animeden tekil bir kurgusal karakter seç."
+        : cat === "x"
+        ? "1. Müzik grubu veya takım seçme; yalnızca tekil bir gerçek ünlü ya da çok bilinen tekil bir kurgusal karakter seç."
+        : "1. Kurgusal karakter, müzik grubu veya takım seçme; yalnızca tek ve gerçek bir kişi seç.";
     return {
       temperature: 1.0,
-      prompt: `"Aklımdaki Kim?" oyunu için oyuncunun sorular sorarak bulmaya çalışacağı tek bir gerçek ünlü seç.\nKategori: ${PICK_CAT_DESC[cat]}\nZorluk: ${PICK_DIFF_DESC[diff]}\nÇeşitlilik notu: ${pick(PICK_VARIETY)}${exclBlock}\nKurallar:\n1. Kurgusal karakter, müzik grubu veya takım seçme; yalnızca tek ve gerçek bir kişi seç.\n2. Kişinin en yaygın bilinen tam adını (Wikipedia başlığı gibi) yaz.\n3. Yanıtını SADECE şu formatta ver:\nISIM: <Ad Soyad>\nBaşka hiçbir açıklama veya parantez içi bilgi yazma.`,
+      prompt: `"Aklımdaki Kim?" oyunu için oyuncunun sorular sorarak bulmaya çalışacağı tek bir isim seç.\nKategori: ${PICK_CAT_DESC[cat]}\nZorluk: ${PICK_DIFF_DESC[diff]}\nÇeşitlilik notu: ${pick(PICK_VARIETY)}${exclBlock}\nKurallar:\n${entityRule}\n2. En yaygın bilinen tam adını (Wikipedia başlığı gibi) yaz.\n3. Emoji kullanma. Yanıtını SADECE şu formatta ver:\nISIM: <Ad>\nBaşka hiçbir açıklama veya parantez içi bilgi yazma.`,
       post: (txt) => {
-        const m = txt.match(/[Iİiı]S[Iİiı]M\s*:\s*(.+)/i);
-        const rawLine = m ? m[1] : (txt.split("\n").find((l) => l.trim()) || "");
+        const cleanTxt = txt.replace(/\*+([^*\n]+)\*+/g, "$1");
+        const m = cleanTxt.match(/[Iİiı]S[Iİiı]M\s*:\s*(.+)/i);
+        const rawLine = m ? m[1] : (cleanTxt.split("\n").find((l) => l.trim()) || "");
         const cleaned = clip(
-          rawLine
-            .replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, "")
-            .replace(/^[\s"'“”*]+|[\s"'“”*]+$/g, "")
-            .replace(/\s*\([^)]*\)\s*$/g, ""),
+          stripMd(rawLine.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, "")).replace(/\s*\([^)]*\)\s*$/g, ""),
           70
         );
         if (!cleaned || cleaned.length < 2 || cleaned.includes("?")) {
-          throw makeApiError(502, "GEMINI_INVALID_PICK", "Yapay zeka geçerli bir ünlü adı döndürmedi.");
+          throw makeApiError(502, "GEMINI_INVALID_PICK", "Yapay zeka geçerli bir isim döndürmedi.");
         }
         return cleaned;
       },
@@ -351,3 +381,4 @@ export default async function handler(req, res) {
     );
   }
 }
+
