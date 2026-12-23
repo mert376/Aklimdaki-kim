@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>Aklımdaki Kim?</title>
+<style>
+:root,[data-t="dark"]{--bg:#0b0b0e;--ga1:.22;--ga2:.09;--card:rgba(20,20,25,.88);--btn:#18181f;--btnhov:#22222b;--inp:#101015;--ink:#f4f4f6;--mut:#8e8e9a;--acc:#f4f4f6;--onacc:#0b0b0e;--selbg:rgba(255,255,255,.07);--yes:#4ade80;--yesbg:rgba(74,222,128,.08);--yesline:rgba(74,222,128,.34);--no:#f87171;--nobg:rgba(248,113,113,.08);--noline:rgba(248,113,113,.34);--line:rgba(255,255,255,.10);--photobg:#14141a;--ease:cubic-bezier(.22,1,.36,1)}
+[data-t="light"]{--bg:#f7f6f2;--ga1:.36;--ga2:.18;--card:rgba(255,255,255,.86);--btn:#ffffff;--btnhov:#f1f0ec;--inp:#ffffff;--ink:#16161a;--mut:#64646f;--acc:#18181b;--onacc:#fafafa;--selbg:rgba(24,24,27,.07);--yes:#16a34a;--yesbg:rgba(22,163,74,.10);--yesline:rgba(22,163,74,.42);--no:#dc2626;--nobg:rgba(220,38,38,.10);--noline:rgba(220,38,38,.42);--line:rgba(22,22,26,.13);--photobg:#efeee9}
+:root,[data-g="kehribar"]{--g1:249,115,22;--g2:245,158,11}
+[data-g="ametist"]{--g1:168,85,247;--g2:129,140,248}
+[data-g="zumrut"]{--g1:16,185,129;--g2:20,184,166}
+[data-g="safir"]{--g1:59,130,246;--g2:56,189,248}
+[data-g="yakut"]{--g1:244,63,94;--g2:217,70,139}
+html{background:var(--bg)}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{background:var(--bg);background-image:radial-gradient(circle var(--gr,720px) at 100% 100%,rgba(var(--g1),var(--ga1)) 0%,rgba(var(--g2),var(--ga2)) 46%,rgba(var(--g1),0) 78%)}
+body::after{background-image:radial-gradient(circle var(--gr,720px) at 100% 100%,rgba(var(--rg1,249,115,22),var(--rga1,.42)) 0%,rgba(var(--rg2,245,158,11),var(--rga2,.20)) 46%,rgba(var(--rg1,249,115,22),0) 78%);opacity:0;transition:opacity .65s var(--ease)}
+[data-pulse="on"] body::after{opacity:1}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;min-height:100vh}
+main{width:100%;max-width:480px;padding:24px 16px 44px}
+h1{font-size:27px;margin:6px 0 6px;letter-spacing:-.5px;font-weight:700}
+.sub{color:var(--mut);margin:0 0 18px;line-height:1.45;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card.win{border-color:var(--yesline)}.card.lose{border-color:var(--noline)}
+.q{font-size:21px;line-height:1.3;margin:6px 0 16px;font-weight:600}
+button,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--btn);border-radius:12px;padding:13px 14px;width:100%;margin:0 0 10px;font-weight:600;transition:background .15s,border-color .15s,opacity .15s,transform .08s}
+button:hover:not(:disabled){background:var(--btnhov)}
+button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+.card>button:last-child,.stack>button:last-child{margin-bottom:0}
+.stack{display:flex;flex-direction:column;gap:10px}.stack button{margin:0}
+.theme-row{display:flex;gap:8px;align-items:stretch}
+.theme-row button:first-child{flex:1}
+.more-btn{width:48px;flex:0 0 48px;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.glow-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:9px;border:1px solid var(--line);border-radius:12px;background:var(--inp)}
+.glow-opt{margin:0;padding:8px 3px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:600;color:var(--mut);line-height:1.1}
+.glow-opt.sel{color:var(--ink)}
+.glow-dot{width:15px;height:15px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.22)}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--inp);margin-bottom:10px}
+input:focus{outline:none;border-color:var(--acc)}
+.glow-ctrl{border:1px solid var(--line);border-radius:12px;background:var(--inp);padding:12px 14px 14px}
+.glow-ctrl-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin-bottom:11px}
+.glow-ctrl-top b{color:var(--ink);font-variant-numeric:tabular-nums}
+input.gl-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:8px;padding:0;margin:0;border:0;border-radius:999px;background:linear-gradient(90deg,rgb(var(--g1)) 0%,rgb(var(--g1)) var(--p,50%),var(--line) var(--p,50%),var(--line) 100%);cursor:pointer}
+input.gl-range:focus{outline:none;border-color:transparent}
+input.gl-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid rgb(var(--g1));box-shadow:0 0 12px rgba(var(--g1),.6);cursor:pointer;transition:transform .14s var(--ease)}
+input.gl-range::-webkit-slider-thumb:active{transform:scale(1.18)}
+input.gl-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid rgb(var(--g1));box-shadow:0 0 12px rgba(var(--g1),.6);cursor:pointer}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.row button{margin:0;flex:1;min-width:30%;display:flex;align-items:center;justify-content:center;text-align:center}
+.cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.cat-btn{display:flex;align-items:center;justify-content:center;text-align:center;margin:0;min-height:48px;padding:10px 8px;line-height:1.25}
+.cat-btn[data-v="x"]{grid-column:1/-1}
+.yes{border-color:var(--yesline);color:var(--yes);background:var(--yesbg)}.yes:hover:not(:disabled){background:var(--yesbg);border-color:var(--yes)}
+.no{border-color:var(--noline);color:var(--no);background:var(--nobg)}.no:hover:not(:disabled){background:var(--nobg);border-color:var(--no)}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.pri:hover:not(:disabled){background:var(--acc);opacity:.9}
+.sel{border-color:var(--acc);background:var(--selbg);box-shadow:inset 0 0 0 1px var(--acc)}
+.mut{color:var(--mut);font-size:14px}.big{font-size:26px;font-weight:700;margin:6px 0;line-height:1.25}
+.res-win{color:var(--yes)}.res-lose{color:var(--no)}
+.pl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.pl:last-child{border:0}
+.pl b{text-align:right;max-width:60%;line-height:1.35}
+.log{max-height:190px;overflow:auto;font-size:14px;margin:10px 0}.log div{padding:5px 0;border-bottom:1px dashed var(--line)}
+.sg{padding:10px 12px;border:1px solid var(--line);background:var(--btn);border-radius:12px;margin-bottom:7px;cursor:pointer}
+.code{font-size:34px;letter-spacing:6px;font-weight:800;color:var(--ink);text-align:center}
+.link{background:none;border:0;color:var(--mut);width:auto;padding:6px 2px;margin:6px 8px 0 0;font-weight:500;text-decoration:underline}
+.link:hover:not(:disabled){background:none;color:var(--ink)}
+
+/* Profil ve İstatistikler */
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.stat{background:var(--btn);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:center}
+.stat.wide{grid-column:1/-1}
+.stat-val{font-size:24px;font-weight:700;letter-spacing:-.4px;line-height:1.15;margin-bottom:4px}
+.stat-val.win{color:var(--yes)}
+.stat-lbl{color:var(--mut);font-size:12px;line-height:1.3}
+.stat-sec{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px}
+
+/* Sıcak/Soğuk yakınlık ipucu + sağ tarafta dikey termometre */
+.temp-panel{display:flex;align-items:stretch;gap:12px;border:1px solid var(--line);background:var(--btn);border-radius:14px;padding:12px;margin:0 0 12px}
+.temp-panel.hot{border-color:var(--noline);background:var(--nobg)}
+.temp-panel.warm{border-color:rgba(245,158,11,.42);background:rgba(245,158,11,.09)}
+.temp-panel.cold{border-color:rgba(96,165,250,.38);background:rgba(96,165,250,.08)}
+.temp-left{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.temp-cur{font-size:14px;line-height:1.4}
+.temp-list{border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column;gap:4px}
+.temp-item{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.temp-item b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.temp-badge{flex-shrink:0;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--line);background:var(--inp)}
+.temp-badge.l5{color:#ef4444;border-color:rgba(239,68,68,.42)}
+.temp-badge.l4{color:#f97316;border-color:rgba(249,115,22,.42)}
+.temp-badge.l3{color:#f59e0b;border-color:rgba(245,158,11,.42)}
+.temp-badge.l2{color:#38bdf8;border-color:rgba(56,189,248,.42)}
+.temp-badge.l1{color:#60a5fa;border-color:rgba(96,165,250,.42)}
+.thermo{flex:0 0 38px;width:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 0}
+.thermo-tube{position:relative;width:14px;height:92px;border-radius:999px;border:1px solid var(--line);background:var(--inp);overflow:hidden;display:flex;align-items:flex-end;padding:2px}
+.thermo-fill{width:100%;border-radius:999px;transition:height .55s var(--ease),background .4s ease}
+.thermo-bulb{width:22px;height:22px;border-radius:50%;margin-top:-7px;border:2px solid var(--card);transition:background .4s ease,box-shadow .4s ease}
+.thermo-lbl{font-size:10px;font-weight:700;color:var(--mut);text-align:center;letter-spacing:.2px;line-height:1.1}
+
+/* Jokerler */
+.joker-box{border:1px solid var(--line);border-radius:12px;background:var(--inp);padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}
+.joker-mask{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:1.4px;color:var(--ink);word-break:break-word}
+
+/* Sonuç ekranı mini biyografi & geçmiş */
+.person-bio{font-size:13px;line-height:1.5;color:var(--mut);background:var(--inp);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-6px 0 14px;text-align:left}
+.person-bio:empty{display:none}
+.hist-list{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px}
+.hist-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--btn);font-size:13px}
+.hist-meta{color:var(--mut);font-size:12px;margin-top:2px}
+.hist-tag{flex-shrink:0;font-size:12px;font-weight:700}
+
+/* Online Takımlar, Hazır/Atma, İzleyici, İpucu ve Ödüller */
+.team-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+.team-pill{padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--btn);display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.team-pill.t-red{border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);color:var(--no)}
+.team-pill.t-blue{border-color:rgba(96,165,250,.42);background:rgba(96,165,250,.08);color:#60a5fa}
+.p-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.p-row:last-child{border:0}
+.p-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.p-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.p-badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mut);background:var(--inp)}
+.p-badge.ok{color:var(--yes);border-color:var(--yesline);background:var(--yesbg)}
+.p-badge.red{color:var(--no);border-color:var(--noline);background:var(--nobg)}
+.p-badge.blue{color:#60a5fa;border-color:rgba(96,165,250,.42);background:rgba(96,165,250,.08)}
+.p-kick{width:auto;margin:0;padding:4px 8px;border-radius:8px;font-size:11px;color:var(--no);border-color:var(--noline);background:var(--nobg)}
+.spec-banner{border:1px solid rgba(96,165,250,.38);background:rgba(96,165,250,.08);border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13px;color:var(--ink)}
+.award-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.award-pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--ink)}
+.ohint-row{display:flex;gap:8px;align-items:stretch;margin:10px 0 6px}
+.ohint-row input{flex:1;margin:0}
+.ohint-row button{width:auto;flex:0 0 auto;margin:0;padding:0 14px;font-size:13px}
+
+/* Bulanık fotoğraf ipucu */
+.blur-wrap{width:min(100%,230px);height:230px;margin:12px auto 14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--photobg);position:relative}
+.blur-photo{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.14);pointer-events:none;user-select:none;transition:filter .25s ease}
+.blur-photo.blur-1{filter:blur(18px)}
+.blur-photo.blur-2{filter:blur(9px)}
+.blur-cap{text-align:center;color:var(--mut);font-size:12px;margin:-8px 0 12px}
+
+/* Hayatta Kalma (Survival) üst çubuk */
+.surv-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--btn);margin-bottom:12px;font-size:14px}
+.lives{display:flex;align-items:center;gap:6px}
+.life-dot{width:10px;height:10px;border-radius:50%;background:var(--no);display:inline-block}
+.life-dot.lost{background:transparent;border:1px solid var(--line)}
+
+/* Tek Telefondan 2 Kişilik (Pass & Play) */
+.pp-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pp-p{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--btn);display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.pp-p.active{border-color:var(--acc);background:var(--selbg)}
+.pp-handoff{text-align:center;padding:14px 6px}
+.pp-sec-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.pp-sec-row input{flex:1;margin:0}
+.pp-sec-row button{width:auto;flex:0 0 auto;margin:0;padding:0 14px;font-size:13px}
+
+/* Online Lobi Ayarları */
+.lobby-cfg{border:1px solid var(--line);border-radius:14px;background:var(--inp);padding:12px;margin:12px 0 14px}
+.lobby-cfg-hd{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:0 0 10px}
+.cfg-group{margin-bottom:11px}.cfg-group:last-child{margin-bottom:0}
+.cfg-lbl{font-size:13px;color:var(--mut);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.cfg-lbl b{color:var(--ink);font-weight:600}
+.opt-row{display:flex;flex-wrap:wrap;gap:6px}
+.opt-btn{margin:0;flex:1 1 0;min-width:44px;width:auto;padding:8px 8px;border-radius:10px;font-size:13px;font-weight:600;text-align:center}
+.opt-btn.opt-cat{flex:1 1 calc(50% - 6px);min-width:120px}
+.opt-btn.opt-wide{flex:1 0 100%}
+
+/* Sonuç ekranı ünlü fotoğrafı */
+.person-photo-wrap{display:flex;justify-content:center;margin:14px auto 18px}
+.person-photo{display:block;width:min(100%,260px);height:260px;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--photobg);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.person-photo.loading{opacity:.55;object-fit:contain}
+.err{border:1px solid var(--noline);background:var(--nobg);border-radius:12px;padding:11px 13px;margin:10px 0 12px;font-size:14px;line-height:1.45}
+.err b{color:var(--no);display:block;margin-bottom:3px;font-size:13px;letter-spacing:.2px}
+.err small{display:block;color:var(--mut);margin-top:4px;word-break:break-word;font-size:12px}
+
+/* Üst Oyun / Ayarlar sekmeleri (soldan sağa smooth geçiş) */
+.tab-bar{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin:0 0 14px}
+.tab-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:var(--acc);transition:transform .44s var(--ease);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.tab-bar[data-tab="settings"] .tab-ind{transform:translateX(100%)}
+.tab-btn{position:relative;z-index:1;margin:0;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-size:14px;font-weight:600;transition:color .34s var(--ease),transform .1s ease}
+.tab-btn:hover:not(:disabled){background:transparent;color:var(--ink)}
+.tab-btn.active,.tab-btn.active:hover:not(:disabled){color:var(--onacc)}
+.tab-viewport{overflow:hidden;border-radius:18px;transition:height .44s var(--ease)}
+.tab-track{display:flex;align-items:flex-start;width:200%;transition:transform .46s var(--ease);will-change:transform}
+.tab-track[data-tab="settings"]{transform:translateX(-50%)}
+.tab-pane{flex:0 0 50%;width:50%;min-width:0;padding:0 1px;transition:opacity .38s var(--ease),transform .46s var(--ease);opacity:.32;transform:scale(.982);pointer-events:none}
+.tab-pane.active{opacity:1;transform:scale(1);pointer-events:auto}
+.tab-pane.collapsed{height:0;overflow:hidden}
+.tab-pane>.card{margin-bottom:0}
+
+/* Kompakt mod değiştirici */
+.mode-box{border:1px solid var(--line);border-radius:14px;background:var(--inp);padding:11px;margin-top:2px}
+.mode-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;margin:0 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--btn);text-align:left}
+.mode-switch:hover:not(:disabled){background:var(--btnhov)}
+.mode-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mode-kicker{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.mode-title{font-size:15px;font-weight:700;color:var(--ink);line-height:1.2}
+.mode-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.mode-dots{display:flex;align-items:center;gap:4px}
+.mode-dot{width:6px;height:6px;border-radius:999px;background:var(--line);transition:width .34s var(--ease),background .34s var(--ease)}
+.mode-dot.active{width:18px;background:var(--acc)}
+.mode-hint{font-size:12px;font-weight:600;color:var(--mut)}
+.mode-desc{font-size:13px;color:var(--mut);margin:0 0 10px;line-height:1.35}
+.mode-cta .row{margin-bottom:0}
+.mode-cta button:last-child{margin-bottom:0}
+@keyframes modeSlide{0%{opacity:0;transform:translate3d(16px,0,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
+.mode-anim{animation:modeSlide .34s var(--ease) both}
+
+/* Parıltı renk seçici yumuşak açılış */
+@keyframes glowReveal{0%{opacity:0;transform:translate3d(0,-8px,0) scale(.985)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.glow-enter{animation:glowReveal .3s var(--ease) both}
+
+/* Yeni ekran / sekme: aşağıdan yukarıya smooth geçiş */
+@keyframes pageUp{0%{opacity:0;transform:translate3d(0,28px,0) scale(.986)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.page-enter>*{animation:pageUp .46s var(--ease) both}
+.page-enter>*:nth-child(2){animation-delay:45ms}
+.page-enter>*:nth-child(3){animation-delay:90ms}
+.page-enter>*:nth-child(4){animation-delay:125ms}
+
+/* Erişilebilirlik: büyük yazı boyutu ve sade mod (animasyon azaltma) */
+[data-fs="lg"] body{font-size:17px}
+[data-fs="lg"] .sub,[data-fs="lg"] .mut,[data-fs="lg"] .log{font-size:16px}
+[data-fs="lg"] .q{font-size:24px}
+[data-fs="lg"] .big{font-size:29px}
+[data-fs="lg"] button,[data-fs="lg"] input{font-size:16px}
+[data-rm="on"] .tab-ind,[data-rm="on"] .tab-viewport,[data-rm="on"] .tab-track,[data-rm="on"] .tab-pane,[data-rm="on"] .mode-dot,[data-rm="on"] body::after,[data-rm="on"] .thermo-fill,[data-rm="on"] .thermo-bulb{transition-duration:.01ms!important}
+[data-rm="on"] .mode-anim,[data-rm="on"] .glow-enter,[data-rm="on"] .page-enter>*{animation-duration:.01ms!important;animation-delay:0ms!important}
+
+@media (prefers-reduced-motion:reduce){
+  .tab-ind,.tab-viewport,.tab-track,.tab-pane,.mode-dot,body::after,.thermo-fill,.thermo-bulb{transition-duration:.01ms!important}
+  .mode-anim,.glow-enter,.page-enter>*{animation-duration:.01ms!important;animation-delay:0ms!important}
+}
+</style>
+</head>
+<body>
+<main><h1>Aklımdaki Kim?</h1><div id="app"></div></main>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const _nc=new Map();
+const norm=s=>{s=String(s);let r=_nc.get(s);if(r===undefined){r=s.toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[’‘`]/g,"'");_nc.set(s,r)}return r};
+const CAP=20;
+const LEVELS={kolay:{name:"Kolay",cap:20,wrong:7,hints:3},orta:{name:"Orta",cap:15,wrong:5,hints:2},zor:{name:"Zor",cap:10,wrong:3,hints:1},imkansiz:{name:"İmkânsız",cap:7,wrong:1,hints:0}};
+let difficulty="orta",soloMode="guess";
+const soloCap=()=>soloMode==="daily"?15:LEVELS[difficulty].cap;
+const soloWrongCap=()=>soloMode==="daily"?5:LEVELS[difficulty].wrong;
+const soloHintCap=()=>soloMode==="daily"?3:LEVELS[difficulty].hints;
+
+const COMPUTER_LEVEL_NAMES={
+  kolay:["Lewis Hamilton","Michael Schumacher","Max Verstappen","Michael Jordan","LeBron James","Kobe Bryant","Lionel Messi","Cristiano Ronaldo","Neymar","Kylian Mbappé","Tom Hanks","Leonardo DiCaprio","Brad Pitt","Tarkan","Michael Jackson","Eminem","Taylor Swift","Beyoncé","Batman","Spider-Man","Harry Potter","Darth Vader","Walter White","Homer Simpson","Mario","Pikachu","Sherlock Holmes","Iron Man","Joker","Monkey D. Luffy","Mustafa Kemal Atatürk","Albert Einstein","Nikola Tesla","Isaac Newton","Leonardo da Vinci","Fatih Sultan Mehmet","Marie Curie","Stephen Hawking","Thomas Edison","Pablo Picasso","Vincent van Gogh","William Shakespeare","MrBeast","PewDiePie","IShowSpeed","Barış Özcan","Elraenn","Orkun Işıtmak","Enes Batur","Jahrein","Ruhi Çenet","Khaby Lame"],
+  orta:["Charles Leclerc","Lando Norris","Fernando Alonso","Sebastian Vettel","Stephen Curry","Kevin Durant","Giannis Antetokounmpo","Luka Dončić","Erling Haaland","Arda Güler","Jackie Chan","Johnny Depp","Zendaya","Will Smith","Ceza","Shakira","Adele","Jude Bellingham","Vinícius Júnior","Billie Eilish","Drake","The Weeknd","Scarlett Johansson","Chris Hemsworth","Ryan Reynolds","Keanu Reeves","Jayson Tatum","Kyrie Irving","Carl Johnson","Geralt of Rivia","Naruto Uzumaki","Goku","Kratos","Arthur Morgan","Jon Snow","Thomas Shelby","Gandalf","Frodo Baggins","Rick Sanchez","Master Chief","Tony Soprano","Eren Yeager","Mimar Sinan","Kanuni Sultan Süleyman","Galileo Galilei","Charles Darwin","Wolfgang Amadeus Mozart","Ludwig van Beethoven","Julius Caesar","Kleopatra","Napolyon Bonapart","Büyük İskender","Cengiz Han","Aziz Sancar","Kai Cenat","Ninja","KSI","Logan Paul","Marques Brownlee","Reynmen","Oğuzhan Uğur","Kendine Müzisyen","Wtcn","Pintipanda"],
+  zor:["Valtteri Bottas","Nico Rosberg","Jenson Button","Mika Häkkinen","Dirk Nowitzki","Tim Duncan","Larry Bird","Magic Johnson","Cedi Osman","Hidayet Türkoğlu","Manuel Neuer","Rüştü Reçber","Zinedine Zidane","Haluk Bilginer","Tuba Büyüküstün","Sertab Erener","Kenan Doğulu","Freddie Mercury","Tony Parker","Manu Ginóbili","Pau Gasol","Andrés Iniesta","Xavi Hernández","Sergio Ramos","Iker Casillas","Kaká","Rivaldo","Cillian Murphy","Mads Mikkelsen","Natalie Portman","Rosalía","Karol G","Solid Snake","Joel Miller","Ellie Williams","Light Yagami","Levi Ackerman","Tyrion Lannister","Saul Goodman","Ezio Auditore","Gordon Freeman","Lara Croft","Link","Spike Spiegel","Deadpool","Hermione Granger","Alan Turing","İbn-i Sina","Piri Reis","Sokrates","Aristoteles","Platon","Frida Kahlo","Nelson Mandela","Mahatma Gandhi","Neil Armstrong","Markiplier","Pokimane","xQc","Shroud","Danla Bilic","Berkcan Güven","Mithrain","Çağrı Mert Bakırcı","Tolunay Ören","Tuna Tavus"],
+  imkansiz:["Niki Lauda","Alain Prost","Kimi Räikkönen","Ayrton Senna","Victor Wembanyama","Hakan Şükür","Arda Turan","Kemal Sunal","Ahmet Kaya","Ajda Pekkan","Gülşen","Ed Sheeran","Elvis Presley","Madonna","Juan Manuel Fangio","Jackie Stewart","Emerson Fittipaldi","Yao Ming","Dennis Rodman","Allen Iverson","Steve Nash","Axl Rose","Ozzy Osbourne","Hikaru Utada","Ado","PSY","Lee Jung-jae","Song Kang-ho","Guts","Cloud Strife","Sephiroth","Commander Shepard","Max Payne","Niko Bellic","BoJack Horseman","Don Draper","Rust Cohle","Edward Elric","Killua Zoldyck","Aloy","Samus Aran","Rorschach","Cahit Arf","Oktay Sinanoğlu","Sabiha Gökçen","Ada Lovelace","Rosalind Franklin","Yuri Gagarin","Mevlânâ","Yunus Emre","Abraham Lincoln","Winston Churchill","Ludwig","Casey Neistat","Zach King","Emma Chamberlain","Ali Biçim","Mesut Can Tomay","Burak Oyunda","Hugola","Porçay","CharmQuell"]
+};
+
+const TIER_SETS={
+  kolay:new Set(COMPUTER_LEVEL_NAMES.kolay.map(norm)),
+  orta:new Set(COMPUTER_LEVEL_NAMES.orta.map(norm)),
+  zor:new Set(COMPUTER_LEVEL_NAMES.zor.map(norm)),
+  imkansiz:new Set(COMPUTER_LEVEL_NAMES.imkansiz.map(norm))
+};
+const ALL_TIER_KNOWN=new Set([...TIER_SETS.kolay,...TIER_SETS.orta,...TIER_SETS.zor,...TIER_SETS.imkansiz]);
+
+function chooseComputerSecret(excludeNames=[]){
+  const all=pool(cat);
+  let choices=all.filter(d=>TIER_SETS[difficulty].has(d._n));
+  if(difficulty==="imkansiz")choices=all.filter(d=>TIER_SETS.imkansiz.has(d._n)||!ALL_TIER_KNOWN.has(d._n));
+  if(choices.length<2){
+    const order={kolay:["orta","zor","imkansiz"],orta:["kolay","zor","imkansiz"],zor:["imkansiz","orta","kolay"],imkansiz:["zor","orta","kolay"]}[difficulty];
+    for(const level of order){
+      const extra=all.filter(d=>TIER_SETS[level].has(d._n));
+      for(const d of extra)if(!choices.some(x=>x._n===d._n))choices.push(d);
+      if(choices.length>=2)break;
+    }
+  }
+  if(!choices.length)choices=all;
+  if(excludeNames&&excludeNames.length){
+    const ex=new Set(excludeNames.map(normGuess));
+    const fresh=choices.filter(d=>!ex.has(normGuess(d.n)));
+    if(fresh.length)choices=fresh;
+  }
+  return choices[Math.floor(Math.random()*choices.length)];
+}
+
+
+const CATS={f1:"Formula 1",nba:"NBA",fut:"Futbol",akt:"Aktör/Aktris",sar:"Şarkıcı",kur:"Kurgusal Karakterler",tar:"Tarih & Bilim",yt:"YouTuber & Yayıncı",x:"Karışık"};
+
+const D=`Lewis Hamilton|f1
+Max Verstappen|f1
+Michael Schumacher|f1
+Ayrton Senna|f1
+Fernando Alonso|f1
+Sebastian Vettel|f1
+Charles Leclerc|f1
+Lando Norris|f1
+Kimi Räikkönen|f1
+Valtteri Bottas|f1
+Niki Lauda|f1
+Alain Prost|f1
+Jenson Button|f1
+Nico Rosberg|f1
+Daniel Ricciardo|f1
+Oscar Piastri|f1
+Sergio Pérez|f1
+George Russell|f1
+Mika Häkkinen|f1
+LeBron James|nba
+Michael Jordan|nba
+Kobe Bryant|nba
+Stephen Curry|nba
+Kevin Durant|nba
+Giannis Antetokounmpo|nba
+Luka Dončić|nba
+Nikola Jokić|nba
+Shaquille O’Neal|nba
+Dirk Nowitzki|nba
+Tim Duncan|nba
+Larry Bird|nba
+Magic Johnson|nba
+Victor Wembanyama|nba
+Hidayet Türkoğlu|nba
+Alperen Şengün|nba
+Cedi Osman|nba
+Lionel Messi|fut
+Cristiano Ronaldo|fut
+Neymar|fut
+Kylian Mbappé|fut
+Erling Haaland|fut
+Arda Güler|fut
+Hakan Çalhanoğlu|fut
+Burak Yılmaz|fut
+Arda Turan|fut
+Hakan Şükür|fut
+Rüştü Reçber|fut
+Diego Maradona|fut
+Pelé|fut
+Zinedine Zidane|fut
+Manuel Neuer|fut
+Kenan Yıldız|fut
+Tom Hanks|akt
+Leonardo DiCaprio|akt
+Brad Pitt|akt
+Jackie Chan|akt
+Johnny Depp|akt
+Margot Robbie|akt
+Zendaya|akt
+Will Smith|akt
+Kıvanç Tatlıtuğ|akt
+Haluk Bilginer|akt
+Cem Yılmaz|akt
+Şener Şen|akt
+Kemal Sunal|akt
+Kenan İmirzalıoğlu|akt
+Hande Erçel|akt
+Tuba Büyüküstün|akt
+Tarkan|sar
+Sezen Aksu|sar
+Ajda Pekkan|sar
+Sertab Erener|sar
+Hadise|sar
+Kenan Doğulu|sar
+Gülşen|sar
+Ceza|sar
+Barış Manço|sar
+Ahmet Kaya|sar
+Michael Jackson|sar
+Madonna|sar
+Taylor Swift|sar
+Beyoncé|sar
+Eminem|sar
+Elvis Presley|sar
+Freddie Mercury|sar
+Ed Sheeran|sar
+Adele|sar
+Nigel Mansell|f1
+Emerson Fittipaldi|f1
+Jackie Stewart|f1
+Juan Manuel Fangio|f1
+Rubens Barrichello|f1
+Felipe Massa|f1
+Mark Webber|f1
+Heikki Kovalainen|f1
+Pierre Gasly|f1
+Esteban Ocon|f1
+Carlos Sainz|f1
+Yuki Tsunoda|f1
+Alexander Albon|f1
+Oliver Bearman|f1
+Isack Hadjar|f1
+Russell Westbrook|nba
+James Harden|nba
+Kyrie Irving|nba
+Kawhi Leonard|nba
+Anthony Davis|nba
+Jayson Tatum|nba
+Jaylen Brown|nba
+Joel Embiid|nba
+Pau Gasol|nba
+Tony Parker|nba
+Manu Ginóbili|nba
+Yao Ming|nba
+Dennis Rodman|nba
+Dwyane Wade|nba
+Carmelo Anthony|nba
+Allen Iverson|nba
+Steve Nash|nba
+Lamine Yamal|fut
+Vinícius Júnior|fut
+Jude Bellingham|fut
+Mohamed Salah|fut
+Harry Kane|fut
+Robert Lewandowski|fut
+Sadio Mané|fut
+Luis Suárez|fut
+Andrés Iniesta|fut
+Xavi Hernández|fut
+Sergio Ramos|fut
+Iker Casillas|fut
+David Beckham|fut
+Wayne Rooney|fut
+Zlatan Ibrahimović|fut
+Gareth Bale|fut
+Didier Drogba|fut
+Ronaldinho|fut
+Rivaldo|fut
+Kaká|fut
+Son Heung-min|fut
+Kevin De Bruyne|fut
+Virgil van Dijk|fut
+Antoine Griezmann|fut
+Karim Benzema|fut
+Dwayne Johnson|akt
+Morgan Freeman|akt
+Robert Downey Jr.|akt
+Chris Hemsworth|akt
+Scarlett Johansson|akt
+Anne Hathaway|akt
+Emma Watson|akt
+Ryan Reynolds|akt
+Keanu Reeves|akt
+Jenna Ortega|akt
+Cillian Murphy|akt
+Pedro Pascal|akt
+Mads Mikkelsen|akt
+Song Kang-ho|akt
+Lee Jung-jae|akt
+Jack Black|akt
+Jim Carrey|akt
+Adam Sandler|akt
+Natalie Portman|akt
+Gal Gadot|akt
+Florence Pugh|akt
+Timothée Chalamet|akt
+Ariana Grande|sar
+Billie Eilish|sar
+Rihanna|sar
+Lady Gaga|sar
+Bruno Mars|sar
+The Weeknd|sar
+Drake|sar
+Kendrick Lamar|sar
+Snoop Dogg|sar
+Jay-Z|sar
+Post Malone|sar
+Justin Bieber|sar
+Harry Styles|sar
+Dua Lipa|sar
+Olivia Rodrigo|sar
+Rosalía|sar
+Bad Bunny|sar
+J Balvin|sar
+Karol G|sar
+Jungkook|sar
+IU|sar
+PSY|sar
+Ado|sar
+Hikaru Utada|sar
+BTS|sar
+BLACKPINK|sar
+David Bowie|sar
+Axl Rose|sar
+Ozzy Osbourne|sar
+Shakira|sar
+Nico Hülkenberg|f1
+Romain Grosjean|f1
+Sébastien Bourdais|f1
+Jarno Trulli|f1
+Giancarlo Fisichella|f1
+David Coulthard|f1
+Eddie Irvine|f1
+Heinz-Harald Frentzen|f1
+Takuma Sato|f1
+Kamui Kobayashi|f1
+Pastor Maldonado|f1
+Adrian Sutil|f1
+Bruno Senna|f1
+Jean Alesi|f1
+Damon Hill|f1
+Jacques Villeneuve|f1
+Pedro de la Rosa|f1
+Felipe Drugovich|f1
+Liam Lawson|f1
+Franco Colapinto|f1
+Derrick Rose|nba
+Vince Carter|nba
+Tracy McGrady|nba
+Grant Hill|nba
+Chris Bosh|nba
+Marc Gasol|nba
+Rudy Gobert|nba
+Evan Fournier|nba
+Ricky Rubio|nba
+Goran Dragić|nba
+Boris Diaw|nba
+Joakim Noah|nba
+Rajon Rondo|nba
+Klay Thompson|nba
+Draymond Green|nba
+Khris Middleton|nba
+DeMar DeRozan|nba
+Brandon Roy|nba
+Gilbert Arenas|nba
+Peja Stojaković|nba
+Dražen Petrović|nba
+Arvydas Sabonis|nba
+Muggsy Bogues|nba
+Ben Wallace|nba
+Chauncey Billups|nba
+Dikembe Mutombo|nba
+Jamal Crawford|nba
+Santi Cazorla|fut
+Juan Mata|fut
+David Villa|fut
+Fernando Torres|fut
+Cesc Fàbregas|fut
+Sergio Busquets|fut
+Carles Puyol|fut
+Gerard Piqué|fut
+Ángel Di María|fut
+Javier Mascherano|fut
+Carlos Tevez|fut
+Juan Román Riquelme|fut
+Hernán Crespo|fut
+Gabriel Batistuta|fut
+Claudio Caniggia|fut
+Radamel Falcao|fut
+James Rodríguez|fut
+Edinson Cavani|fut
+Diego Forlán|fut
+Alexis Sánchez|fut
+Arturo Vidal|fut
+Yaya Touré|fut
+Samuel Eto’o|fut
+Jay-Jay Okocha|fut
+George Weah|fut
+Michael Essien|fut
+Park Ji-sung|fut
+Shinji Kagawa|fut
+Keisuke Honda|fut
+Tim Cahill|fut
+Hristo Stoichkov|fut
+Pavel Nedvěd|fut
+Andriy Shevchenko|fut
+Ruud Gullit|fut
+Dennis Bergkamp|fut
+Robin van Persie|fut
+Wesley Sneijder|fut
+Arjen Robben|fut
+Franck Ribéry|fut
+Thierry Henry|fut
+Patrick Vieira|fut
+Eric Cantona|fut
+David Trezeguet|fut
+Claude Makélélé|fut
+Gianluigi Buffon|fut
+Andrea Pirlo|fut
+Francesco Totti|fut
+Alessandro Del Piero|fut
+Paolo Maldini|fut
+Fabio Cannavaro|fut
+Filippo Inzaghi|fut
+Gennaro Gattuso|fut
+Miroslav Klose|fut
+Bastian Schweinsteiger|fut
+Philipp Lahm|fut
+Thomas Müller|fut
+Toni Kroos|fut
+Mesut Özil|fut
+Oliver Kahn|fut
+Lothar Matthäus|fut
+Gary Lineker|fut
+Alan Shearer|fut
+Steven Gerrard|fut
+Frank Lampard|fut
+Paul Scholes|fut
+Rio Ferdinand|fut
+John Terry|fut
+Peter Crouch|fut
+Didier Zokora|fut
+Catherine Deneuve|akt
+Isabelle Huppert|akt
+Jean Reno|akt
+Omar Sy|akt
+Javier Bardem|akt
+Penélope Cruz|akt
+Antonio Banderas|akt
+Gael García Bernal|akt
+Wagner Moura|akt
+Saoirse Ronan|akt
+Olivia Colman|akt
+Benedict Cumberbatch|akt
+Gary Oldman|akt
+Ralph Fiennes|akt
+Hugh Grant|akt
+Ewan McGregor|akt
+Idris Elba|akt
+Paul Dano|akt
+Joaquin Phoenix|akt
+Ethan Hawke|akt
+Edward Norton|akt
+Willem Dafoe|akt
+Steve Buscemi|akt
+Jeff Goldblum|akt
+Danny DeVito|akt
+Christopher Walken|akt
+Forest Whitaker|akt
+Mahershala Ali|akt
+Rami Malek|akt
+Giancarlo Esposito|akt
+Bryan Cranston|akt
+Aaron Paul|akt
+Bob Odenkirk|akt
+Macaulay Culkin|akt
+Brendan Fraser|akt
+Donald Sutherland|akt
+Mélanie Laurent|akt
+Bérénice Bejo|akt
+Takeshi Kitano|akt
+Ken Watanabe|akt
+Hiroyuki Sanada|akt
+Tony Leung|akt
+Chow Yun-fat|akt
+Donnie Yen|akt
+Gong Li|akt
+Bae Doona|akt
+Ma Dong-seok|akt
+Hyun Bin|akt
+Park Seo-joon|akt
+Mithun Chakraborty|akt
+Irrfan Khan|akt
+Nawazuddin Siddiqui|akt
+Tabu|akt
+Nejat İşler|akt
+Serkan Keskin|akt
+Erdal Beşikçioğlu|akt
+Binnur Kaya|akt
+Demet Evgar|akt
+Nurgül Yeşilçay|akt
+Fırat Tanış|akt
+Okan Yalabık|akt
+Engin Günaydın|akt
+Şevket Çoruh|akt
+Gonca Vuslateri|akt
+Gökçe Bahadır|akt
+Melike Şahin|sar
+Mabel Matiz|sar
+Duman|sar
+Teoman|sar
+Şebnem Ferah|sar
+Mor ve Ötesi|sar
+Athena|sar
+maNga|sar
+Sagopa Kajmer|sar
+Şanışer|sar
+Ezhel|sar
+Uzi|sar
+Motive|sar
+Güneş|sar
+Yüzyüzeyken Konuşuruz|sar
+Kalben|sar
+Funda Arar|sar
+Yıldız Tilbe|sar
+İbrahim Tatlıses|sar
+Orhan Gencebay|sar
+Müslüm Gürses|sar
+Neşet Ertaş|sar
+Candan Erçetin|sar
+Aşkın Nur Yengi|sar
+Nazan Öncel|sar
+Bülent Ortaçgil|sar
+Morrissey|sar
+Thom Yorke|sar
+Robert Smith|sar
+Ian Curtis|sar
+Nick Cave|sar
+PJ Harvey|sar
+Kate Bush|sar
+Annie Lennox|sar
+Grace Jones|sar
+Sade|sar
+Liam Gallagher|sar
+Noel Gallagher|sar
+Jarvis Cocker|sar
+Damon Albarn|sar
+Björk|sar
+Tori Amos|sar
+Fiona Apple|sar
+Lana Del Rey|sar
+Lorde|sar
+M.I.A.|sar
+Missy Elliott|sar
+Lauryn Hill|sar
+A Tribe Called Quest|sar
+MF DOOM|sar
+André 3000|sar
+Tyler, The Creator|sar
+A$AP Rocky|sar
+Childish Gambino|sar
+Anderson .Paak|sar
+Frank Ocean|sar
+SZA|sar
+H.E.R.|sar
+Jorja Smith|sar
+Stormzy|sar
+Skepta|sar
+Dave|sar
+Central Cee|sar
+Little Simz|sar
+Nina Simone|sar
+Bill Withers|sar
+Sam Cooke|sar
+Otis Redding|sar
+Etta James|sar
+Ray Charles|sar
+Stevie Wonder|sar
+Curtis Mayfield|sar
+Marvin Gaye|sar
+Dionne Warwick|sar
+Dusty Springfield|sar
+Roy Orbison|sar
+George Harrison|sar
+Ringo Starr|sar
+Brian Eno|sar
+Peter Gabriel|sar
+Phil Collins|sar
+Sting|sar
+Kevin Magnussen|f1
+Lance Stroll|f1
+Daniil Kvyat|f1
+Marcus Ericsson|f1
+Jolyon Palmer|f1
+Paul di Resta|f1
+Timo Glock|f1
+Nick Heidfeld|f1
+Robert Kubica|f1
+Nelson Piquet Jr|f1
+Vitantonio Liuzzi|f1
+Alexander Wurz|f1
+Olivier Panis|f1
+Johnny Herbert|f1
+Riccardo Patrese|f1
+Gerhard Berger|f1
+Giorgio Pantano|f1
+Sakon Yamamoto|f1
+Vitaly Petrov|f1
+Guanyu Zhou|f1
+Kareem Abdul-Jabbar|nba
+Hakeem Olajuwon|nba
+Oscar Robertson|nba
+Kevin Garnett|nba
+Julius Erving|nba
+David Robinson|nba
+Moses Malone|nba
+Charles Barkley|nba
+Isiah Thomas|nba
+Chris Paul|nba
+Jason Kidd|nba
+Patrick Ewing|nba
+Clyde Drexler|nba
+Walt Frazier|nba
+Willis Reed|nba
+Dwight Howard|nba
+Damian Lillard|nba
+Ray Allen|nba
+Jimmy Butler|nba
+Sidney Moncrief|nba
+Alonzo Mourning|nba
+Jalen Brunson|nba
+Joe Dumars|nba
+Alex English|nba
+Rasheed Wallace|nba
+Amar’e Stoudemire|nba
+Mark Price|nba
+Latrell Sprewell|nba
+Steve Francis|nba
+Shawn Marion|nba
+Dan Majerle|nba
+Dan Issel|nba
+Brad Daugherty|nba
+Michael Finley|nba
+Allan Houston|nba
+Mark Aguirre|nba
+Bernard King|nba
+Bob Dandridge|nba
+Serge Ibaka|nba
+Kristaps Porziņģis|nba
+Jamal Murray|nba
+Shai Gilgeous-Alexander|nba
+Devin Booker|nba
+Donovan Mitchell|nba
+Jaren Jackson Jr.|nba
+Darius Garland|nba
+Evan Mobley|nba
+Jrue Holiday|nba
+Brook Lopez|nba
+Julius Randle|nba
+Udonis Haslem|nba
+Tyson Chandler|nba
+Jason Terry|nba
+Tayshaun Prince|nba
+Richard Hamilton|nba
+LaMarcus Aldridge|nba
+Kevin Love|nba
+Riyad Mahrez|fut
+Pierre-Emerick Aubameyang|fut
+Achraf Hakimi|fut
+Michael Ballack|fut
+Marco Reus|fut
+İlkay Gündoğan|fut
+Franz Beckenbauer|fut
+Gerd Müller|fut
+Jamal Musiala|fut
+Florian Wirtz|fut
+Marco van Basten|fut
+Clarence Seedorf|fut
+Patrick Kluivert|fut
+Ruud van Nistelrooy|fut
+Frank Rijkaard|fut
+Frank de Boer|fut
+Ronald de Boer|fut
+Frenkie de Jong|fut
+Johan Cruyff|fut
+Edwin van der Sar|fut
+Diego Godín|fut
+Javier Zanetti|fut
+Sergio Agüero|fut
+Gonzalo Higuaín|fut
+Lautaro Martínez|fut
+Paulo Dybala|fut
+Thiago Silva|fut
+Cafu|fut
+Adriano|fut
+Fabinho|fut
+Alisson Becker|fut
+Ederson|fut
+Ronaldo Nazário|fut
+Alessandro Nesta|fut
+Roberto Baggio|fut
+Christian Vieri|fut
+Giorgio Chiellini|fut
+Leonardo Bonucci|fut
+Ciro Immobile|fut
+Rafael Leão|fut
+Romelu Lukaku|fut
+Eden Hazard|fut
+Thibaut Courtois|fut
+Vincent Kompany|fut
+Michel Platini|fut
+N'Golo Kanté|fut
+Ousmane Dembélé|fut
+William Saliba|fut
+Peter Schmeichel|fut
+Christian Eriksen|fut
+Freddie Ljungberg|fut
+Martin Ødegaard|fut
+Dimitar Berbatov|fut
+Luka Modrić|fut
+Ivan Perišić|fut
+Nemanja Vidić|fut
+Petr Čech|fut
+Ryan Giggs|fut
+Ashley Cole|fut
+Michael Owen|fut
+Bukayo Saka|fut
+Phil Foden|fut
+Cole Palmer|fut
+Marcus Rashford|fut
+Raheem Sterling|fut
+Jack Grealish|fut
+Trent Alexander-Arnold|fut
+David Seaman|fut
+Robbie Fowler|fut
+Ian Wright|fut
+Bobby Charlton|fut
+Kenny Dalglish|fut
+Meryl Streep|akt
+Samuel L. Jackson|akt
+Robert De Niro|akt
+Al Pacino|akt
+Jack Nicholson|akt
+Anthony Hopkins|akt
+Ian McKellen|akt
+Patrick Stewart|akt
+Christian Bale|akt
+Ben Affleck|akt
+Mark Ruffalo|akt
+Adam Driver|akt
+Oscar Isaac|akt
+Marlon Brando|akt
+Clint Eastwood|akt
+Don Cheadle|akt
+Laurence Fishburne|akt
+Chadwick Boseman|akt
+Eddie Murphy|akt
+Steve Carell|akt
+Will Ferrell|akt
+Ben Stiller|akt
+Owen Wilson|akt
+Jason Bateman|akt
+Paul Rudd|akt
+Mike Myers|akt
+Rowan Atkinson|akt
+Tom Hardy|akt
+Andrew Garfield|akt
+Joseph Gordon-Levitt|akt
+Heath Ledger|akt
+Charles Chaplin|akt
+Eva Green|akt
+Andy García|akt
+Judi Dench|akt
+Julie Andrews|akt
+Emma Thompson|akt
+Helena Bonham Carter|akt
+Cate Blanchett|akt
+Julianne Moore|akt
+Laura Dern|akt
+Charlize Theron|akt
+Brie Larson|akt
+Mila Kunis|akt
+Kristen Bell|akt
+Jennifer Aniston|akt
+Courteney Cox|akt
+Lisa Kudrow|akt
+Sarah Michelle Gellar|akt
+Neve Campbell|akt
+Diane Keaton|akt
+Jamie Lee Curtis|akt
+Aretha Franklin|sar
+Whitney Houston|sar
+Celine Dion|sar
+Britney Spears|sar
+Katy Perry|sar
+Miley Cyrus|sar
+Demi Lovato|sar
+Selena Gomez|sar
+Alicia Keys|sar
+Norah Jones|sar
+Florence Welch|sar
+Mary J. Blige|sar
+Toni Braxton|sar
+TLC|sar
+Aaliyah|sar
+Barbra Streisand|sar
+Carole King|sar
+Joni Mitchell|sar
+St. Vincent|sar
+Sauti Sol|sar
+Keith Urban|sar
+George Michael|sar
+Alex Turner|sar
+Bruce Springsteen|sar
+Bob Dylan|sar
+Neil Young|sar
+Billy Joel|sar
+Elton John|sar
+Jimmy Page|sar
+Bruce Dickinson|sar
+Rob Halford|sar
+Slash|sar
+Kurt Cobain|sar
+Eddie Vedder|sar
+Maynard James Keenan|sar
+Serj Tankian|sar
+Chester Bennington|sar
+Corey Taylor|sar
+Jonathan Davis|sar
+Dave Grohl|sar
+Lenny Kravitz|sar
+Till Lindemann|sar
+James Hetfield|sar
+Lars Ulrich|sar
+Kirk Hammett|sar
+Jared Leto|sar
+Moby|sar
+Fatboy Slim|sar
+Avicii|sar
+Calvin Harris|sar
+David Guetta|sar
+Skrillex|sar
+Diplo|sar
+Marshmello|sar
+Martin Garrix|sar
+Deadmau5|sar
+Eric Prydz|sar
+Armin van Buuren|sar
+Tiësto|sar
+Hardwell|sar
+Steve Aoki|sar
+Kygo|sar
+Zedd|sar
+Alan Walker|sar
+The Chainsmokers|sar
+Vangelis|sar
+Nas|sar
+Kanye West|sar
+Dr. Dre|sar
+Tupac Shakur|sar
+The Notorious B.I.G.|sar
+ABBA|sar
+Shawn Mendes|sar
+Keith Richards|sar
+Paul McCartney|sar
+John Lennon|sar
+John Paul Jones|sar
+B.B. King|sar
+Eric Clapton|sar
+Carlos Santana|sar
+Mark Knopfler|sar
+Chuck Berry|sar
+Prince|sar
+Usher|sar
+John Legend|sar
+Herbie Hancock|sar
+Diana Krall|sar
+Chick Corea|sar
+Kylie Minogue|sar
+G-Dragon|sar
+Taeyang|sar
+Rosé|sar
+Jennie|sar
+Jisoo|sar
+Yiruma|sar
+Lang Lang|sar
+A.R. Rahman|sar
+Batman|kur
+Spider-Man|kur
+Harry Potter|kur
+Darth Vader|kur
+Walter White|kur
+Homer Simpson|kur
+Mario|kur
+Pikachu|kur
+Sherlock Holmes|kur
+Iron Man|kur
+Joker|kur
+Monkey D. Luffy|kur
+Carl Johnson|kur
+Geralt of Rivia|kur
+Naruto Uzumaki|kur
+Goku|kur
+Kratos|kur
+Arthur Morgan|kur
+Jon Snow|kur
+Thomas Shelby|kur
+Gandalf|kur
+Frodo Baggins|kur
+Rick Sanchez|kur
+Master Chief|kur
+Tony Soprano|kur
+Eren Yeager|kur
+Solid Snake|kur
+Joel Miller|kur
+Ellie Williams|kur
+Light Yagami|kur
+Levi Ackerman|kur
+Tyrion Lannister|kur
+Saul Goodman|kur
+Ezio Auditore|kur
+Gordon Freeman|kur
+Lara Croft|kur
+Link|kur
+Spike Spiegel|kur
+Deadpool|kur
+Hermione Granger|kur
+Guts|kur
+Cloud Strife|kur
+Sephiroth|kur
+Commander Shepard|kur
+Max Payne|kur
+Niko Bellic|kur
+BoJack Horseman|kur
+Don Draper|kur
+Rust Cohle|kur
+Edward Elric|kur
+Killua Zoldyck|kur
+Aloy|kur
+Samus Aran|kur
+Rorschach|kur
+Mustafa Kemal Atatürk|tar
+Albert Einstein|tar
+Nikola Tesla|tar
+Isaac Newton|tar
+Leonardo da Vinci|tar
+Fatih Sultan Mehmet|tar
+Marie Curie|tar
+Stephen Hawking|tar
+Thomas Edison|tar
+Pablo Picasso|tar
+Vincent van Gogh|tar
+William Shakespeare|tar
+Mimar Sinan|tar
+Kanuni Sultan Süleyman|tar
+Galileo Galilei|tar
+Charles Darwin|tar
+Wolfgang Amadeus Mozart|tar
+Ludwig van Beethoven|tar
+Julius Caesar|tar
+Kleopatra|tar
+Napolyon Bonapart|tar
+Büyük İskender|tar
+Cengiz Han|tar
+Aziz Sancar|tar
+Alan Turing|tar
+İbn-i Sina|tar
+Piri Reis|tar
+Sokrates|tar
+Aristoteles|tar
+Platon|tar
+Frida Kahlo|tar
+Nelson Mandela|tar
+Mahatma Gandhi|tar
+Neil Armstrong|tar
+Cahit Arf|tar
+Oktay Sinanoğlu|tar
+Sabiha Gökçen|tar
+Ada Lovelace|tar
+Rosalind Franklin|tar
+Yuri Gagarin|tar
+Mevlânâ|tar
+Yunus Emre|tar
+Abraham Lincoln|tar
+Winston Churchill|tar
+MrBeast|yt
+PewDiePie|yt
+IShowSpeed|yt
+Barış Özcan|yt
+Elraenn|yt
+Orkun Işıtmak|yt
+Enes Batur|yt
+Jahrein|yt
+Ruhi Çenet|yt
+Khaby Lame|yt
+Kai Cenat|yt
+Ninja|yt
+KSI|yt
+Logan Paul|yt
+Marques Brownlee|yt
+Reynmen|yt
+Oğuzhan Uğur|yt
+Kendine Müzisyen|yt
+Wtcn|yt
+Pintipanda|yt
+Markiplier|yt
+Pokimane|yt
+xQc|yt
+Shroud|yt
+Danla Bilic|yt
+Berkcan Güven|yt
+Mithrain|yt
+Çağrı Mert Bakırcı|yt
+Tolunay Ören|yt
+Tuna Tavus|yt
+Ludwig|yt
+Casey Neistat|yt
+Zach King|yt
+Emma Chamberlain|yt
+Ali Biçim|yt
+Mesut Can Tomay|yt
+Burak Oyunda|yt
+Hugola|yt
+Porçay|yt
+CharmQuell|yt`.split("\n").map(line=>{
+  const[n,c]=line.split("|");
+  const name=n.trim();
+  return{n:name,_n:norm(name),c};
+});
+
+const pool=c=>D.filter(d=>c==="x"||d.c===c);
+const REACT=["Hmm, ilginç.","Not aldım.","Şüpheleniyordum zaten.","Hay aksi, fikrim değişti.","Eleme yöntemiyle devam.","Bu işe yarar."];
+const Q_EXAMPLES={
+  f1:["Ferrari'de yarıştı mı?","Dünya şampiyonu oldu mu?","Hâlâ aktif olarak yarışıyor mu?","Avrupalı bir pilot mu?","Red Bull veya Mercedes'te sürdü mü?","İngiliz bir pilot mu?"],
+  nba:["NBA şampiyonluğu kazandı mı?","MVP ödülü aldı mı?","Lakers veya Bulls'ta oynadı mı?","Avrupalı bir basketbolcu mu?","Hâlâ aktif olarak oynuyor mu?","Oyun kurucu (guard) mı?"],
+  fut:["Dünya Kupası kazandı mı?","Ballon d'Or ödülü aldı mı?","Real Madrid veya Barcelona'da oynadı mı?","Türk bir futbolcu mu?","Forvet mevkiinde mi oynuyor?","Güney Amerikalı mı?"],
+  akt:["Oscar ödülü kazandı mı?","Hollywood filmlerinde mi oynuyor?","Türk bir oyuncu mu?","Kadın bir oyuncu mu?","Komedi yapımlarıyla mı tanınıyor?","Süper kahraman filminde rol aldı mı?"],
+  sar:["Türk bir sanatçı mı?","Rap veya hip-hop müzik mi yapıyor?","Kadın bir şarkıcı mı?","Eurovision'a katıldı mı?","Rock tarzında mı söylüyor?","2000'lerden sonra mı ünlendi?"],
+  kur:["Bir video oyunundan mı?","Anime veya manga karakteri mi?","Süper güçleri var mı?","Bir dizi karakteri mi?","Hikâyenin ana kahramanı mı?","Çizgi roman evreninden mi?"],
+  tar:["Bir bilim insanı mı?","Türk veya Osmanlı tarihinden mi?","20. yüzyılda mı yaşadı?","Bir devlet adamı veya komutan mı?","Nobel ödülü kazandı mı?","Sanat veya edebiyat alanında mı ünlü?"],
+  yt:["Türk bir içerik üreticisi mi?","Ağırlıklı olarak canlı yayın mı yapıyor?","Oyun içerikleriyle mi tanınıyor?","Bilim veya belgesel içerikleri mi üretiyor?","10 milyondan fazla takipçisi var mı?","YouTube'da mı daha çok biliniyor?"],
+  x:["Gerçek bir kişi mi yoksa kurgusal mı?","Spor dünyasından mı?","Türkiye'den mi?","Müzik veya sinema dünyasından mı?","2000'lerden sonra mı popüler oldu?","Kadın mı?"],
+  daily:["Spor dünyasından mı?","Türk bir ünlü mü?","Sinema veya müzik dünyasından mı?","Hâlâ aktif olarak çalışıyor mu?","Avrupalı mı?","Kadın mı?"]
+};
+const Q_EXAMPLES_RP={
+  f1:["Ferrari'de yarıştın mı?","Dünya şampiyonu oldun mu?","Hâlâ pistlerde misin?","Avrupalı mısın?","Red Bull veya Mercedes'te sürdün mü?"],
+  nba:["NBA şampiyonluğu kazandın mı?","MVP ödülün var mı?","Hâlâ NBA'de oynuyor musun?","Avrupalı mısın?","Lakers forması giydin mi?"],
+  fut:["Dünya Kupası kazandın mı?","Ballon d'Or aldın mı?","Türk müsün?","Forvet misin?","İspanya liginde oynadın mı?"],
+  akt:["Oscar ödülün var mı?","Türk müsün?","Hollywood'da mı oynuyorsun?","Komedi filmleriyle mi tanınıyorsun?","Süper kahraman filminde oynadın mı?"],
+  sar:["Türk müsün?","Rap müzik mi yapıyorsun?","Eurovision'a katıldın mı?","Rock tarzında mı söylüyorsun?","2000'lerden sonra mı ünlendin?"],
+  kur:["Bir video oyunundan mısın?","Anime karakteri misin?","Süper güçlerin var mı?","Hikâyenin kahramanı mısın?","Bir dizide mi yer alıyorsun?"],
+  tar:["Bir bilim insanı mısın?","Türk veya Osmanlı tarihinden misin?","20. yüzyılda mı yaşadın?","Sanatla mı uğraştın?","Bir lider veya komutan mıydın?"],
+  yt:["Türk müsün?","Canlı yayın mı yapıyorsun?","Oyun videoları mı çekiyorsun?","Bilim veya bilgi içeriği mi üretiyorsun?","YouTube ile mi ünlendin?"],
+  x:["Gerçek bir insan mısın?","Hangi alanda ünlüsün?","Türkiye'den misin?","Spor dünyasından mısın?","2000'lerden sonra mı ünlendin?"],
+  daily:["Hangi alanda ünlüsün?","Türkiye'den misin?","Spor dünyasından mısın?","Hâlâ aktif misin?","Avrupalı mısın?"]
+};
+const _phCache=new Map();
+let _lastQEx="";
+function randomQuestionExample(c,rp,key){
+  if(_phCache.has(key))return _phCache.get(key);
+  const bank=rp?Q_EXAMPLES_RP:Q_EXAMPLES;
+  const list=bank[c]||bank.x;
+  const fresh=list.filter(q=>q!==_lastQEx);
+  const src=fresh.length?fresh:list;
+  const picked=src[Math.floor(Math.random()*src.length)];
+  _lastQEx=picked;
+  if(_phCache.size>40)_phCache.clear();
+  const out="Örn. "+picked;
+  _phCache.set(key,out);
+  return out;
+}
+function randomPickExample(c,key){
+  if(_phCache.has(key))return _phCache.get(key);
+  const all=pool(c);
+  const fam=all.filter(d=>TIER_SETS.kolay.has(d._n)||TIER_SETS.orta.has(d._n));
+  const src=[...(fam.length>=3?fam:all)];
+  const picks=[];
+  while(picks.length<3&&src.length){
+    const idx=Math.floor(Math.random()*src.length);
+    picks.push(src.splice(idx,1)[0].n);
+  }
+  if(_phCache.size>40)_phCache.clear();
+  const out=picks.length?`Örn. ${picks.join(", ")}…`:"Örn. bir isim yaz…";
+  _phCache.set(key,out);
+  return out;
+}
+
+let view="menu",cat="x",myName="",codeIn="",msg="";
+const cs=()=>`<div class="mut" style="margin:6px 0 8px">Kategori</div><div class="cat-grid">${Object.entries(CATS).map(([k,v])=>`<button data-a="cat" data-v="${k}" class="cat-btn ${cat===k?"sel":""}">${v}</button>`).join("")}</div>`;
+
+// ===== TEK KİŞİLİK / BİLGİSAYAR MODU & GÜNÜN ÜNLÜSÜ =====
+let sg=null,surv=null,soloEpoch=0;
+let soloTimerOn=false,roleplayOn=false;
+try{soloTimerOn=localStorage.getItem("kimSoloTimer")==="on"}catch(e){}
+try{roleplayOn=localStorage.getItem("kimRoleplay")==="on"}catch(e){}
+function toggleSoloTimer(){soloTimerOn=!soloTimerOn;try{localStorage.setItem("kimSoloTimer",soloTimerOn?"on":"off")}catch(e){}render();}
+function toggleRoleplay(){roleplayOn=!roleplayOn;try{localStorage.setItem("kimRoleplay",roleplayOn?"on":"off")}catch(e){}render();}
+const normGuess=s=>norm(s).replace(/[’'`.,-]/g," ").replace(/\s+/g," ").trim();
+
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function prevDateKey(dateStr){
+  const [y,m,d]=String(dateStr||todayKey()).split("-").map(Number);
+  const dt=new Date(y,(m||1)-1,(d||1)-1,12,0,0);
+  return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+}
+
+// ===== PROFİL, İSTATİSTİKLER & SON OYUNLAR =====
+const STATS_KEY="kimStats.v1";
+const HISTORY_KEY="kimHistory.v1";
+const MODE_NAMES={guess:"AI Buldu",think:"Ben Buldum",daily:"Günün Ünlüsü",survival:"Hayatta Kalma",online:"Online",local:"2 Kişilik"};
+let statsConfirmReset=false,lastOnlineStatKey="";
+const defaultStats=()=>({played:0,won:0,bestQuestions:null,dailyStreak:0,dailyBestStreak:0,lastDailyDate:"",lastDailyWon:false,survivalBest:0});
+function loadHistory(){
+  try{
+    const a=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
+    return Array.isArray(a)?a.slice(0,10):[];
+  }catch(e){return [];}
+}
+function pushHistory({name,won,mode,qn}){
+  const clean=String(name||"").trim();
+  if(!clean)return;
+  const list=loadHistory();
+  list.unshift({name:clean.slice(0,70),won:!!won,mode:String(mode||"think"),qn:typeof qn==="number"?qn:null,date:todayKey()});
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,10)))}catch(e){}
+}
+function clearHistory(){try{localStorage.removeItem(HISTORY_KEY)}catch(e){}}
+function loadStats(){
+  try{
+    const raw=localStorage.getItem(STATS_KEY);
+    if(raw){
+      const s=JSON.parse(raw);
+      if(s&&typeof s==="object"){
+        return{
+          played:Math.max(0,Number(s.played)||0),
+          won:Math.max(0,Number(s.won)||0),
+          bestQuestions:s.bestQuestions===null||s.bestQuestions===undefined?null:Math.max(0,Number(s.bestQuestions)||0),
+          dailyStreak:Math.max(0,Number(s.dailyStreak)||0),
+          dailyBestStreak:Math.max(0,Number(s.dailyBestStreak)||0),
+          lastDailyDate:typeof s.lastDailyDate==="string"?s.lastDailyDate:"",
+          lastDailyWon:!!s.lastDailyWon,
+          survivalBest:Math.max(0,Number(s.survivalBest)||0)
+        };
+      }
+    }
+    // Eski Günün Ünlüsü kaydı varsa ilk açılışta istatistiklere aktar
+    const d=JSON.parse(localStorage.getItem("kimDaily.v1")||"null");
+    if(d&&d.date){
+      const init=defaultStats();
+      init.played=1;init.won=d.won?1:0;
+      if(d.won&&typeof d.qn==="number"&&d.qn>=0)init.bestQuestions=d.qn;
+      init.dailyStreak=d.won?1:0;init.dailyBestStreak=init.dailyStreak;
+      init.lastDailyDate=d.date;init.lastDailyWon=!!d.won;
+      saveStats(init);return init;
+    }
+  }catch(e){}
+  return defaultStats();
+}
+function saveStats(s){try{localStorage.setItem(STATS_KEY,JSON.stringify(s))}catch(e){}}
+function getActiveDailyStreak(s){
+  const t=todayKey(),y=prevDateKey(t);
+  return s.lastDailyWon&&(s.lastDailyDate===t||s.lastDailyDate===y)?s.dailyStreak:0;
+}
+function recordGameStats({won,mode,qn,dailyDate,survivalScore}){
+  const s=loadStats();
+  if(mode==="daily"&&dailyDate&&s.lastDailyDate===dailyDate)return false;
+  let newSurvBest=false;
+  s.played++;
+  if(won)s.won++;
+  if(won&&(mode==="think"||mode==="daily"||mode==="survival")&&typeof qn==="number"&&qn>=0){
+    if(s.bestQuestions===null||qn<s.bestQuestions)s.bestQuestions=qn;
+  }
+  if(typeof survivalScore==="number"&&survivalScore>s.survivalBest){
+    s.survivalBest=survivalScore;
+    newSurvBest=true;
+  }
+  if(mode==="daily"&&dailyDate){
+    if(won){
+      s.dailyStreak=s.lastDailyWon&&s.lastDailyDate===prevDateKey(dailyDate)?s.dailyStreak+1:1;
+      if(s.dailyStreak>s.dailyBestStreak)s.dailyBestStreak=s.dailyStreak;
+    }else{
+      s.dailyStreak=0;
+    }
+    s.lastDailyDate=dailyDate;
+    s.lastDailyWon=!!won;
+  }
+  saveStats(s);
+  return newSurvBest;
+}
+function checkOnlineRoundStat(){
+  if(!S||S.phase!=="end"||!S.res||!myId)return;
+  if(!S.players?.some(p=>p.id===myId))return;
+  const key=`${S.code}|${S.round}`;
+  if(key===lastOnlineStatKey)return;
+  lastOnlineStatKey=key;
+  const w=S.res.winner;
+  const cfg=roomCfg(S);
+  let won=false;
+  if(cfg.teams){
+    const myTeam=S.players.find(p=>p.id===myId)?.team;
+    won=!!(S.res.winTeam&&myTeam&&S.res.winTeam===myTeam);
+  }else{
+    won=myId===S.holder?!w:w===myId;
+  }
+  recordGameStats({won,mode:"online"});
+  pushHistory({name:S.res.name||"?",won,mode:"online",qn:roundQCount(S)});
+  flashGlow(won?"win":"lose");
+  playSound(won?"win":"lose");
+}
+function statsView(){
+  const s=loadStats();
+  const rate=s.played?`%${Math.round((s.won/s.played)*100)}`:"—";
+  const bestQ=s.bestQuestions===null?"—":`${s.bestQuestions} soru`;
+  const activeStreak=getActiveDailyStreak(s);
+  const hist=loadHistory();
+  const histHtml=hist.length
+    ?`<div class="hist-list">${hist.map(x=>`<div class="hist-row"><div><b>${esc(x.name)}</b><div class="hist-meta">${esc(MODE_NAMES[x.mode]||x.mode)}${x.qn!==null?` · ${x.qn} soru`:""} · ${esc(x.date||"")}</div></div><span class="hist-tag ${x.won?"res-win":"res-lose"}">${x.won?"Kazandın":"Kaybettin"}</span></div>`).join("")}</div>`
+    :`<p class="mut" style="margin:4px 0 14px">Henüz tamamlanmış oyun kaydı yok.</p>`;
+  return `<div class="card"><div class="q" style="margin-bottom:6px">Profil & İstatistikler</div><p class="mut" style="margin:0 0 12px">Tüm veriler bu cihazda saklanır.</p><div class="stat-sec">Genel</div><div class="stats-grid"><div class="stat"><div class="stat-val">${s.played}</div><div class="stat-lbl">Toplam oyun</div></div><div class="stat"><div class="stat-val win">${s.won}</div><div class="stat-lbl">Kazanma</div></div><div class="stat"><div class="stat-val">${rate}</div><div class="stat-lbl">Kazanma oranı</div></div><div class="stat"><div class="stat-val">${bestQ}</div><div class="stat-lbl">En az soru rekoru</div></div></div><div class="stat-sec">Günün Ünlüsü & Hayatta Kalma</div><div class="stats-grid"><div class="stat"><div class="stat-val">${activeStreak} gün</div><div class="stat-lbl">Mevcut seri</div></div><div class="stat"><div class="stat-val">${s.dailyBestStreak} gün</div><div class="stat-lbl">En uzun seri</div></div><div class="stat wide"><div class="stat-val">${s.survivalBest} puan</div><div class="stat-lbl">Survival Rekoru</div></div></div><div class="stat-sec">Son Oyunlar</div>${histHtml}<button data-a="menu">Geri</button><div style="text-align:center"><button class="link" data-a="resetstats">${statsConfirmReset?"Emin misin? İstatistikleri sıfırla":"İstatistikleri sıfırla"}</button></div></div>`;
+}
+
+// ===== SON SEÇİLEN ÜNLÜLER (TEKRAR ÖNLEME) =====
+const RECENT_PICKS_KEY="kimRecentPicks.v1";
+const RECENT_PICKS_MAX=20;
+function loadRecentPicks(){
+  try{
+    const a=JSON.parse(localStorage.getItem(RECENT_PICKS_KEY)||"[]");
+    return Array.isArray(a)?a.map(x=>String(x||"").trim()).filter(Boolean).slice(-RECENT_PICKS_MAX):[];
+  }catch(e){return [];}
+}
+function pushRecentPick(name){
+  const clean=String(name||"").trim();
+  if(!clean)return;
+  const key=normGuess(clean);
+  const list=loadRecentPicks().filter(x=>normGuess(x)!==key);
+  list.push(clean);
+  while(list.length>RECENT_PICKS_MAX)list.shift();
+  try{localStorage.setItem(RECENT_PICKS_KEY,JSON.stringify(list))}catch(e){}
+}
+function dailySecret(dateStr){
+  // Günün Ünlüsü herkes için aynı gerçek ünlüyü vermeye devam etsin
+  const list=pool("x").filter(d=>d.c!=="kur");
+  let h=2166136261;
+  for(const ch of "aklimdaki-kim-"+dateStr){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}
+  return list[(h>>>0)%list.length];
+}
+function loadDailyState(date=todayKey()){
+  try{
+    const d=JSON.parse(localStorage.getItem("kimDaily.v1")||"null");
+    if(d&&d.date===date)return d;
+  }catch(e){}
+  return null;
+}
+function dailyDoneToday(){return !!loadDailyState();}
+function dailyLogMarks(log){
+  return (log||[]).map(x=>{
+    if(x.isJoker)return "[J]";
+    if(x.isHint)return "[I]";
+    const r=norm(x.a||"");
+    if(r.startsWith("evet")||/\b(kesinlikle|aynen|elbette)\b/.test(r))return "[+]";
+    if(r.startsWith("hayir")||/\b(degil|asla|tersi)\b/.test(r))return "[-]";
+    return "[~]";
+  }).join("");
+}
+function saveDailyState(won){
+  const marks=dailyLogMarks(sg.userLog);
+  const data={date:sg.dailyDate||todayKey(),won,qn:sg.qn,name:sg.secret.n,emojis:marks,res:sg.res};
+  try{localStorage.setItem("kimDaily.v1",JSON.stringify(data))}catch(e){}
+}
+// Yarım kalan Günün Ünlüsü oyunu: menüye dönüp tekrar girince haklar sıfırlanmasın
+const DAILY_PROGRESS_KEY="kimDaily.progress.v1";
+function saveDailyProgress(){
+  if(!sg?.isDaily||sg.res||!sg.dailyDate)return;
+  try{localStorage.setItem(DAILY_PROGRESS_KEY,JSON.stringify({date:sg.dailyDate,qn:sg.qn,userLog:sg.userLog||[],hints:sg.hints||[],guessWrong:sg.guessWrong||0,asked:[...(sg.userAskedRaw||[])],lastGuess:sg.lastGuess||"",lastTemp:sg.lastTemp||"",guessHistory:sg.guessHistory||[],jokerLetter:sg.jokerLetter||"",jokerEra:sg.jokerEra||"",photoHintLevel:sg.photoHintLevel||0,photoHintUrl:sg.photoHintUrl||"",photoHintMissing:!!sg.photoHintMissing,limit:!!sg.limit}))}catch(e){}
+}
+function loadDailyProgress(date){
+  try{
+    const p=JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY)||"null");
+    if(p&&p.date===date)return p;
+  }catch(e){}
+  return null;
+}
+function clearDailyProgress(){try{localStorage.removeItem(DAILY_PROGRESS_KEY)}catch(e){}}
+function startDaily(){
+  soloEpoch++;
+  surv=null;soloMode="daily";sg={};view="solo";
+  const saved=loadDailyState();
+  if(saved){
+    sg={res:saved.res,photoName:saved.name,qn:saved.qn,isDaily:true,dailyDate:saved.date,userWon:!!saved.won,statsRecorded:true,userLog:[],copied:false};
+    render();return;
+  }
+  soloRound();
+}
+function shareDaily(){
+  const saved=loadDailyState(sg?.dailyDate||todayKey());
+  const dateStr=saved?.date||sg?.dailyDate||todayKey();
+  const marks=saved?.emojis||dailyLogMarks(sg.userLog);
+  const won=saved?saved.won:String(sg.res||"").startsWith("Doğru");
+  const qn=saved?saved.qn:sg.qn;
+  const text=`Aklımdaki Kim? - Günün Ünlüsü (${dateStr})\n${marks||""}\n${won?`${qn} soruda bildim!`:"Bugün bilemedim"}\naklimdakikim.vercel.app`;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text).then(()=>{sg.copied=true;playSound("copy");render();}).catch(()=>{window.prompt("Kopyala:",text);});
+  }else{window.prompt("Kopyala:",text);}
+}
+
+function soloNew(mode){
+  soloMode=mode;
+  surv=mode==="survival"?{lives:3,maxLives:3,score:0,round:1,history:[],newBest:false}:null;
+  sg={};
+  soloRound();
+}
+function soloRound(){
+  soloEpoch++;
+  sg={qn:0,wr:0,res:null,rx:"",cur:null,userLog:[],aiLog:[],excludedGuesses:[],hints:[],askError:"",guessWrong:0,limit:false,aiBusy:false,aiAction:"",picking:false,userWon:null,statsRecorded:false,survOver:false,userAskedRaw:new Set(),lastGuess:"",lastTemp:"",guessHistory:[],jokerLetter:"",jokerEra:"",photoHintLevel:0,photoHintUrl:"",photoHintMsg:"",photoHintMissing:false,pendingQuestion:"",pendingGuess:"",copied:false,isDaily:soloMode==="daily"};
+  if(soloMode==="daily"){
+    // Tarih oyun başında sabitlenir: gece yarısını geçse bile aynı günün kişisi ve tarihi kullanılır
+    sg.dailyDate=todayKey();sg.secret=dailySecret(sg.dailyDate);
+    const p=loadDailyProgress(sg.dailyDate);
+    if(p){
+      const qn=Math.max(0,Number(p.qn)||0);
+      Object.assign(sg,{qn,userLog:Array.isArray(p.userLog)?p.userLog:[],hints:Array.isArray(p.hints)?p.hints:[],guessWrong:Math.max(0,Number(p.guessWrong)||0),userAskedRaw:new Set(Array.isArray(p.asked)?p.asked:[]),lastGuess:String(p.lastGuess||""),lastTemp:String(p.lastTemp||""),guessHistory:Array.isArray(p.guessHistory)?p.guessHistory:[],jokerLetter:String(p.jokerLetter||""),jokerEra:String(p.jokerEra||""),photoHintLevel:Math.max(0,Math.min(2,Number(p.photoHintLevel)||0)),photoHintUrl:String(p.photoHintUrl||""),photoHintMissing:!!p.photoHintMissing,limit:!!p.limit||qn>=soloCap()});
+    }
+    render();
+  }
+  else if(soloMode==="think"||soloMode==="survival")pickThinkSecret();
+  else aiGuessNext();
+}
+async function pickThinkSecret(){
+  const epoch=soloEpoch;
+  sg.picking=true;sg.secret=null;sg.askError="";render();
+  const alive=()=>epoch===soloEpoch&&view==="solo"&&sg&&!sg.res;
+  const recent=loadRecentPicks();
+  const runUsed=surv?(surv.history||[]).map(x=>x.name):[];
+  const exclude=[...new Set([...recent,...runUsed])].slice(-25);
+  const excludeSet=new Set(exclude.map(normGuess));
+  let picked=null;
+  try{
+    for(let attempt=0;attempt<2&&!picked;attempt++){
+      const name=await askGemini("pick",{cat,difficulty,exclude});
+      if(!alive())return;
+      const clean=String(name||"").trim();
+      if(clean.length>=2&&clean.length<=70&&!clean.includes("?")){
+        if(!excludeSet.has(normGuess(clean))||attempt===1){
+          picked={n:clean,_n:norm(clean),c:cat};
+        }
+      }
+    }
+  }catch(e){
+    // API erişilemezse yerel listeden yedek seçim yapılır
+  }
+  if(!alive())return;
+  if(!picked)picked=chooseComputerSecret(exclude);
+  sg.secret=picked;
+  sg.picking=false;
+  pushRecentPick(picked.n);
+  playSound("start");
+  render();
+}
+
+const _AI_STOP=new Set(["bu","kisi","kisisi","bir","ve","veya","ya","da","de","mi","mu","icin","olan","olarak","halen","hala","su","an","gunumuzde","daha","cok","en","ile","miydin","midir","mudur","acaba","sence","unlu","oyuncu","insan","miyim"]);
+function _qWords(s){
+  return norm(s).replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(w=>w.length>=3&&!_AI_STOP.has(w));
+}
+function _stemMatch(a,b){
+  if(a===b)return true;
+  const minLen=Math.min(a.length,b.length);
+  return minLen>=4&&(a.startsWith(b.slice(0,minLen))||b.startsWith(a.slice(0,minLen)));
+}
+function isSimilarQuestion(cand,askedList){
+  const cn=norm(cand).replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+  if(!cn)return true;
+  const cw=_qWords(cand);
+  for(const prev of askedList){
+    const pn=norm(prev).replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+    if(cn===pn)return true;
+    const pw=_qWords(prev);
+    if(!cw.length||!pw.length)continue;
+    let shared=0;
+    for(const w of cw)if(pw.some(p=>_stemMatch(w,p)))shared++;
+    const denom=Math.min(cw.length,pw.length);
+    if(denom>0&&shared/denom>=0.6)return true;
+  }
+  return false;
+}
+let _recentOpeners=[];
+// Yapay zeka 3 denemede de tekrar eden soru üretirse kullanılacak yedek sorular
+const _AI_FALLBACK_Q=["Bu kişi hâlâ hayatta mı?","Bu kişi kadın mı?","Bu kişi Türkiye'den mi?","Bu kişi Avrupalı mı?","Bu kişi ABD'li mi?","Bu kişi 1980'den sonra mı doğdu?","Bu kişi hâlâ aktif olarak çalışıyor mu?","Bu kişi kariyerinde büyük bir ödül veya şampiyonluk kazandı mı?","Bu kişi 2010'lardan sonra mı ün kazandı?","Bu kişi 1990'dan sonra mı doğdu?"];
+// Prompt'lar artık sunucuda (api/gemini.js) üretiliyor; istemci sadece veri gönderiyor.
+function parseAiTurn(reply,guessOnly=false){
+  const clean=s=>String(s||"").split("\n")[0].replace(/^["'“”]+|["'“”]+$/g,"").trim();
+  const g=String(reply||"").match(/TAHM[Iİiı]N\s*:\s*(.+)/i);
+  if(g)return{guess:clean(g[1]),question:""};
+  const q=String(reply||"").match(/SORU\s*:\s*(.+)/i);
+  if(guessOnly)return{guess:"",question:""};
+  return{guess:"",question:clean(q?q[1]:reply)};
+}
+function makeClientError(code,message,detail="",status=0){
+  const err=new Error(message);
+  err.code=code;err.detail=detail;err.status=status;
+  return err;
+}
+function formatAiError(e,fallback){
+  if(location.protocol==="file:")return{code:"FILE_PROTOCOL",message:"Sayfa dosyadan açıldığı için /api/gemini çalışmaz. Vercel veya bir sunucu üzerinden aç.",detail:""};
+  const status=Number(e?.status)||0;
+  const code=e?.code||(status?`HTTP_${status}`:"UNKNOWN_ERROR");
+  const codeLabel=status&&!String(code).includes(String(status))?`${code} · HTTP ${status}`:String(code);
+  const message=(e&&e.message&&e.message!=="Failed to fetch")?e.message:fallback;
+  const detail=e?.detail||"";
+  return{code:codeLabel,message,detail};
+}
+function errorBox(err){
+  if(!err)return "";
+  if(typeof err==="string")return `<div class="err">${esc(err)}</div>`;
+  return `<div class="err">${err.code?`<b>Hata kodu: ${esc(err.code)}</b>`:""}<div>${esc(err.message||"Beklenmeyen bir hata oluştu.")}</div>${err.detail?`<small>Detay: ${esc(err.detail)}</small>`:""}</div>`;
+}
+
+async function aiGuessNext(customRx=""){
+  const epoch=soloEpoch;
+  if(customRx)sg.nextRx=customRx;
+  sg.aiBusy=true;sg.askError="";render();
+  const alive=()=>epoch===soloEpoch&&view==="solo"&&sg&&!sg.res;
+  const log=(sg.aiLog||[]).map(x=>({q:x.q,a:x.a}));
+  const askedQuestions=log.filter(x=>!String(x.q).startsWith("Tahmin:")).map(x=>x.q);
+  const excluded=sg.excludedGuesses||[];
+  const isFirst=askedQuestions.length===0;
+  let mustGuess=sg.qn>=soloCap();
+  const rejected=[];
+  const requestTurn=(forceGuess,forbid)=>askGemini("turn",{cat,log,excluded,mustGuess:forceGuess,first:isFirst&&!forceGuess,forbid:forceGuess?[]:forbid});
+  try{
+    let finalQuestion="",finalGuess="";
+    if(!mustGuess){
+      for(let attempt=0;attempt<3;attempt++){
+        const forbidList=[...askedQuestions,...rejected,...(isFirst?_recentOpeners:[])];
+        const parsed=parseAiTurn(await requestTurn(false,forbidList));
+        if(!alive())return;
+        if(parsed.guess){finalGuess=parsed.guess;break;}
+        const cand=parsed.question;
+        if(cand&&!isSimilarQuestion(cand,forbidList)){finalQuestion=cand;break;}
+        if(cand)rejected.push(cand);
+      }
+      if(!finalGuess&&!finalQuestion){
+        // Reddedilen soruyu tekrar sormak yerine daha önce sorulmamış bir yedek soru seç
+        const forbidList=[...askedQuestions,...rejected];
+        finalQuestion=_AI_FALLBACK_Q.find(q=>!isSimilarQuestion(q,forbidList))||"";
+        if(!finalQuestion)mustGuess=true; // sorulacak yeni soru kalmadıysa tahmin et
+      }
+    }
+    if(mustGuess&&!finalGuess){
+      // Soru hakkı doldu: sadece tahmin kabul edilir; boş/soru gelirse hata göster (soru sayacı aşılmaz)
+      const parsed=parseAiTurn(await requestTurn(true,[]),true);
+      if(!alive())return;
+      finalGuess=parsed.guess;
+      if(!finalGuess)throw makeClientError("EMPTY_GUESS","Yapay zeka geçerli bir tahmin üretemedi. Tekrar dene.");
+    }
+    if(!alive())return;
+    sg.aiBusy=false;
+    if(finalGuess){
+      sg.cur={g:{n:finalGuess}};sg.nextRx="";
+      playSound("guess");
+      render();return;
+    }
+    if(isFirst){
+      _recentOpeners.push(finalQuestion);
+      if(_recentOpeners.length>5)_recentOpeners.shift();
+    }
+    sg.qn++;
+    sg.cur={aiQuestion:finalQuestion};
+    sg.rx=sg.nextRx||(isFirst?"":REACT[Math.floor(Math.random()*REACT.length)]);
+    sg.nextRx="";
+    render();
+  }catch(e){
+    if(!alive())return;
+    sg.aiBusy=false;
+    sg.askError=formatAiError(e,"Yapay zeka şu an yanıt veremedi. Tekrar dene.");
+    playSound("error");
+    render();
+  }
+}
+function soloAns(a){
+  const c=sg?.cur;
+  if(!c||sg.aiBusy||sg.res)return;
+  if(c.g){
+    if(a==="d")return soloEnd(`Bildim: ${c.g.n} (${sg.qn} soruda)`,false);
+    sg.excludedGuesses.push(c.g.n);
+    sg.aiLog.push({q:`Tahmin: ${c.g.n}`,a:"Hayır (Yanlış tahmin)"});
+    sg.wr++;
+    if(sg.wr>=LEVELS[difficulty].wrong)return soloEnd(`${LEVELS[difficulty].name} seviyesinde bulamadım, sen kazandın!`,true);
+    return aiGuessNext("Olmadı, başka bir açıdan soruyorum.");
+  }
+  const qTextStr=c.aiQuestion||"";
+  sg.aiLog.push({q:qTextStr,a});
+  return aiGuessNext();
+}
+// type: "turn" | "answer" | "hint" | "check" | "pick" — prompt metni sunucuda oluşturulur
+async function askGemini(type,data){
+  if(location.protocol==="file:")throw makeClientError("FILE_PROTOCOL","Sayfa dosyadan açıldığı için /api/gemini çalışmaz. Vercel üzerinden aç.");
+  let response;
+  try{
+    response=await fetch("/api/gemini",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({type,data})
+    });
+  }catch(e){
+    throw makeClientError("NETWORK_ERROR","Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.",e?.message||"");
+  }
+  const rawText=await response.text().catch(()=>"");
+  let payload=null;
+  try{payload=rawText?JSON.parse(rawText):null}catch(e){}
+  if(!response.ok){
+    const st=response.status;
+    if(payload&&typeof payload==="object"&&(payload.error||payload.code)){
+      throw makeClientError(payload.code||`HTTP_${st}`,payload.error||`Sunucu hatası (HTTP ${st}).`,payload.detail||"",st);
+    }
+    const snippet=rawText.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,140);
+    const byStatus={
+      400:"İstek geçersiz (index.html ile api/gemini.js sürümleri uyumsuz olabilir).",
+      404:"/api/gemini adresi bulunamadı. api/gemini.js dosyasının Vercel'e yüklendiğinden emin ol.",
+      405:"API bu istek yöntemini kabul etmedi (POST bekleniyor).",
+      429:"Çok fazla istek gönderildi. Biraz bekleyip tekrar dene.",
+      500:"Sunucu fonksiyonu çöktü (Vercel Logs'tan hatayı kontrol et).",
+      502:"Sunucu Gemini'den geçerli yanıt alamadı.",
+      504:"Sunucu zaman aşımına uğradı."
+    };
+    throw makeClientError(`HTTP_${st}`,byStatus[st]||`Sunucu beklenmeyen bir hata döndürdü (HTTP ${st}).`,snippet,st);
+  }
+  if(!payload||typeof payload!=="object"){
+    throw makeClientError("INVALID_RESPONSE","Sunucu JSON yerine geçersiz bir yanıt döndürdü.",rawText.slice(0,120),response.status);
+  }
+  return String(payload.reply||"").trim();
+}
+// İpucunda gizli kişinin adı/soyadı geçiyor mu?
+const _tok=s=>" "+norm(s).replace(/[^a-z0-9]+/g," ").trim()+" ";
+function hintLeaksName(hint,name){
+  const h=_tok(hint);
+  return _tok(name).trim().split(" ").some(t=>t.length>=3&&h.includes(" "+t+" "));
+}
+
+const soloHintsUsed=()=>((sg?.hints?.length||0)+(sg?.photoHintLevel||0));
+function tempMeta(t){
+  const r=norm(t||"");
+  if(r.includes("cok sicak"))return{lvl:5,cls:"hot",lbl:"Çok Sıcak",pct:100,col:"#ef4444",glow:"rgba(239,68,68,.55)",pulse:"hot"};
+  if(r.includes("sicak"))return{lvl:4,cls:"hot",lbl:"Sıcak",pct:78,col:"#f97316",glow:"rgba(249,115,22,.50)",pulse:"hot"};
+  if(r.includes("ilik"))return{lvl:3,cls:"warm",lbl:"Ilık",pct:54,col:"#f59e0b",glow:"rgba(245,158,11,.45)",pulse:"warm"};
+  if(r.includes("soguk"))return{lvl:2,cls:"cold",lbl:"Soğuk",pct:30,col:"#38bdf8",glow:"rgba(56,189,248,.45)",pulse:"cold"};
+  if(r.includes("buz"))return{lvl:1,cls:"cold",lbl:"Buz Gibi",pct:14,col:"#60a5fa",glow:"rgba(96,165,250,.45)",pulse:"cold"};
+  return{lvl:0,cls:"",lbl:"—",pct:20,col:"var(--mut)",glow:"none",pulse:""};
+}
+function maskFirstLetters(name){
+  return String(name||"").trim().split(/\s+/).map(word=>
+    word.split("-").map(part=>{
+      const chars=[...part];
+      return chars.map((ch,i)=>i===0||!/[\p{L}\p{N}]/u.test(ch)?ch:"_").join(" ");
+    }).join(" - ")
+  ).join("   ");
+}
+function thinkJokerLetter(){
+  if(!sg?.secret||sg.picking||sg.aiBusy||sg.res||sg.jokerLetter)return;
+  sg.jokerLetter=maskFirstLetters(sg.secret.n);
+  sg.userLog.push({q:"İlk Harf Jokeri",a:sg.jokerLetter,isHint:true,isJoker:true});
+  playSound("hint");
+  saveDailyProgress();
+  render();
+}
+async function thinkJokerEra(){
+  if(!sg?.secret||sg.picking||sg.aiBusy||sg.res||sg.jokerEra)return;
+  const epoch=soloEpoch;
+  sg.aiBusy=true;sg.aiAction="joker";sg.askError="";render();
+  let info="";
+  try{
+    for(let attempt=0;attempt<2&&!info;attempt++){
+      const cand=await askGemini("joker",{secret:sg.secret.n});
+      if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+      if(cand&&!hintLeaksName(cand,sg.secret.n))info=cand;
+    }
+    if(!info)throw makeClientError("JOKER_FILTERED","Joker bilgisi üretilemedi. Tekrar dene.");
+  }catch(e){
+    if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+    sg.aiBusy=false;sg.aiAction="";
+    sg.askError=formatAiError(e,"Ülke/Dönem jokeri alınamadı. Tekrar dene.");
+    playSound("error");
+    render();return;
+  }
+  sg.aiBusy=false;sg.aiAction="";
+  sg.jokerEra=info;
+  sg.userLog.push({q:"Ülke / Dönem Jokeri",a:info,isHint:true,isJoker:true});
+  playSound("hint");
+  saveDailyProgress();
+  render();
+}
+function answerSound(ans){
+  const r=norm(ans||"");
+  if(r.startsWith("evet")||/\b(kesinlikle|aynen|elbette|dogru)\b/.test(r))return "yes";
+  if(r.startsWith("hayir")||/\b(degil|asla|tersi|yanlis)\b/.test(r))return "no";
+  return "tap";
+}
+
+async function thinkAsk(){
+  const raw=($("#askq")?.value||"").trim();
+  if(!raw||!sg?.secret||sg.picking||sg.qn>=soloCap()||sg.aiBusy||sg.res)return;
+  const rawKey=norm(raw);
+  if(sg.userAskedRaw?.has(rawKey)){
+    sg.askError="Bu soruyu zaten sordun. Farklı bir soru sormayı dene.";
+    sg.pendingQuestion=raw;playSound("error");render();return;
+  }
+
+  const epoch=soloEpoch;
+  playSound("question");
+  sg.aiBusy=true;sg.aiAction="ask";sg.askError="";sg.photoHintMsg="";sg.pendingQuestion=raw;render();
+  let answer="";
+  try{
+    for(let attempt=0;attempt<2&&!answer;attempt++){
+      const reply=await askGemini("answer",{secret:sg.secret.n,question:raw,roleplay:roleplayOn});
+      if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+      if(reply&&!hintLeaksName(reply,sg.secret.n))answer=reply;
+    }
+    if(!answer)answer="Bu konuda daha fazla ipucu veremem.";
+  }catch(e){
+    if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+    sg.aiBusy=false;sg.aiAction="";
+    sg.askError=formatAiError(e,"Yapay zeka şu an yanıt veremedi. Tekrar dene veya farklı bir soru sor.");
+    playSound("error");
+    render();return;
+  }
+  sg.aiBusy=false;sg.aiAction="";
+
+  sg.askError="";sg.pendingQuestion="";
+  sg.userAskedRaw.add(rawKey);
+  sg.qn++;sg.userLog.push({q:raw,a:answer});
+  playSound(answerSound(answer));
+  if(sg.qn>=soloCap())sg.limit=true;
+  saveDailyProgress();
+  render();
+}
+async function thinkHint(){
+  if(!sg?.secret||sg.picking||sg.qn>=soloCap()||sg.aiBusy||sg.limit||sg.res||soloHintsUsed()>=soloHintCap())return;
+  const epoch=soloEpoch;
+  sg.aiBusy=true;sg.aiAction="hint";sg.askError="";sg.photoHintMsg="";render();
+  let hint="";
+  try{
+    // İsmi ele veren ipuçlarını göstermeden reddet (en fazla 3 deneme)
+    for(let attempt=0;attempt<3&&!hint;attempt++){
+      const cand=await askGemini("hint",{secret:sg.secret.n,prevHints:sg.hints||[],roleplay:roleplayOn});
+      if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+      if(cand&&!hintLeaksName(cand,sg.secret.n))hint=cand;
+    }
+    if(!hint)throw makeClientError("HINT_FILTERED","Uygun bir ipucu üretilemedi (boş geldi veya ismi içeriyordu). Tekrar dene.");
+  }catch(e){
+    if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+    sg.aiBusy=false;sg.aiAction="";
+    sg.askError=formatAiError(e,"İpucu alınamadı. Tekrar dene.");
+    playSound("error");
+    render();return;
+  }
+  sg.aiBusy=false;sg.aiAction="";
+  sg.hints=sg.hints||[];
+  sg.hints.push(hint);
+  sg.qn++;
+  sg.userLog.push({q:"İpucu",a:hint,isHint:true});
+  playSound("hint");
+  if(sg.qn>=soloCap())sg.limit=true;
+  saveDailyProgress();
+  render();
+}
+async function thinkPhotoHint(){
+  if(!sg?.secret||sg.picking||sg.qn>=soloCap()||sg.aiBusy||sg.limit||sg.res||sg.photoHintMissing||(sg.photoHintLevel||0)>=2||soloHintsUsed()>=soloHintCap())return;
+  const epoch=soloEpoch;
+  sg.askError="";sg.photoHintMsg="";
+  if(sg.photoHintLevel===1&&sg.photoHintUrl){
+    sg.photoHintLevel=2;
+    sg.qn++;
+    sg.userLog.push({q:"Fotoğraf İpucu",a:"Daha netleştirildi (2/2)",isHint:true});
+    playSound("hint");
+    if(sg.qn>=soloCap())sg.limit=true;
+    saveDailyProgress();
+    render();return;
+  }
+  sg.aiBusy=true;sg.aiAction="photo";render();
+  const src=await fetchPersonPhoto(sg.secret.n);
+  if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+  sg.aiBusy=false;sg.aiAction="";
+  if(!src){
+    sg.photoHintMissing=true;
+    sg.photoHintMsg="Bu isim için Wikipedia fotoğrafı bulunamadı, ipucu ve soru hakkın harcanmadı.";
+    playSound("error");
+    saveDailyProgress();
+    render();return;
+  }
+  sg.photoHintUrl=src;
+  sg.photoHintLevel=1;
+  sg.qn++;
+  sg.userLog.push({q:"Fotoğraf İpucu",a:"Bulanık fotoğraf açıldı (1/2)",isHint:true});
+  playSound("hint");
+  if(sg.qn>=soloCap())sg.limit=true;
+  saveDailyProgress();
+  render();
+}
+async function thinkGuess(){
+  const rawVal=($("#guessq")?.value||"").trim();
+  const guess=normGuess(rawVal);
+  if(!guess||!sg?.secret||sg.picking||sg.aiBusy||sg.res)return;
+  if(normGuess(sg.secret.n)===guess){
+    sg.pendingGuess="";
+    return soloEnd(`Doğru bildin! Aklımdaki isim ${sg.secret.n}`,true);
+  }
+  const epoch=soloEpoch;
+  playSound("question");
+  sg.aiBusy=true;sg.aiAction="guess";sg.askError="";sg.pendingGuess=rawVal;render();
+  let correct=false,tempHint="";
+  try{
+    const reply=await askGemini("check",{secret:sg.secret.n,guess:rawVal});
+    if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+    const rn=norm(reply);
+    if(rn.startsWith("evet"))correct=true;
+    else if(reply.includes("|")){
+      const cand=reply.split("|").slice(1).join("|").trim();
+      if(cand&&!hintLeaksName(cand,sg.secret.n))tempHint=cand;
+    }
+  }catch(e){
+    if(epoch!==soloEpoch||view!=="solo"||!sg||sg.res)return;
+    sg.aiBusy=false;sg.aiAction="";
+    sg.askError=formatAiError(e,"Tahmin şu an kontrol edilemedi. Tekrar dene.");
+    playSound("error");
+    render();return;
+  }
+  sg.aiBusy=false;sg.aiAction="";sg.pendingGuess="";
+  if(correct)soloEnd(`Doğru bildin! Aklımdaki isim ${sg.secret.n}`,true);
+  else{
+    const tm=tempMeta(tempHint);
+    sg.lastGuess=rawVal;sg.lastTemp=tempHint;sg.guessWrong=(sg.guessWrong||0)+1;
+    sg.guessHistory=sg.guessHistory||[];
+    sg.guessHistory.push({name:rawVal,temp:tempHint,lvl:tm.lvl});
+    if(sg.guessWrong>=soloWrongCap())soloEnd(`Bilemedin! Aklımdaki isim ${sg.secret.n}.`,false);
+    else{if(tm.pulse)flashGlow(tm.pulse);saveDailyProgress();playSound("no");render();}
+  }
+}
+
+// ===== SES EFEKTLERİ & TİTREŞİM =====
+let soundOn=true,hapticOn=true;
+try{soundOn=localStorage.getItem("kimSound")!=="off"}catch(e){}
+try{hapticOn=localStorage.getItem("kimHaptic")!=="off"}catch(e){}
+function vibrate(p){if(!hapticOn)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+let soundCtx=null;
+function playTone(freq,duration=0.09,type="sine",volume=0.28,delay=0,endFreq=0){
+  if(!soundOn)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    soundCtx=soundCtx||new AC();if(soundCtx.state==="suspended")soundCtx.resume();
+    const t=soundCtx.currentTime+delay,o=soundCtx.createOscillator(),g=soundCtx.createGain();
+    o.type=type;
+    o.frequency.setValueAtTime(freq,t);
+    if(endFreq>0)o.frequency.exponentialRampToValueAtTime(endFreq,t+duration);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.min(0.45,volume),t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+    o.connect(g);g.connect(soundCtx.destination);o.start(t);o.stop(t+duration+0.025);
+  }catch(e){}
+}
+function playSound(kind="tap"){
+  if(kind==="win")vibrate([35,45,75]);
+  else if(kind==="lose")vibrate([65,45,65]);
+  else if(kind==="yes")vibrate(18);
+  else if(kind==="no")vibrate([22,28,22]);
+  else if(kind==="tick2")vibrate(14);
+  else if(kind==="hint"||kind==="guess"||kind==="start")vibrate(20);
+  else if(kind==="error")vibrate([28,28,28]);
+  if(!soundOn)return;
+  if(kind==="yes"){playTone(660,.11,"sine",.32);playTone(932,.15,"sine",.30,.09)}
+  else if(kind==="no"){playTone(280,.16,"triangle",.32);playTone(195,.20,"triangle",.28,.11)}
+  else if(kind==="win"){playTone(523,.16,"sine",.32);playTone(659,.16,"sine",.32,.12);playTone(784,.22,"sine",.33,.24);playTone(1047,.36,"sine",.34,.38);playTone(784,.34,"triangle",.18,.38)}
+  else if(kind==="lose"){playTone(392,.16,"triangle",.30);playTone(330,.18,"triangle",.28,.14);playTone(247,.30,"triangle",.30,.28)}
+  else if(kind==="tick"){playTone(760,.07,"square",.24)}
+  else if(kind==="tick2"){playTone(1020,.09,"square",.30)}
+  else if(kind==="question"){playTone(520,.09,"sine",.28);playTone(660,.12,"sine",.28,.08)}
+  else if(kind==="hint"){playTone(659,.10,"sine",.26);playTone(880,.11,"sine",.26,.08);playTone(1175,.18,"sine",.28,.16)}
+  else if(kind==="guess"){playTone(392,.11,"triangle",.26);playTone(523,.12,"sine",.28,.10);playTone(659,.20,"sine",.30,.20)}
+  else if(kind==="start"){playTone(440,.09,"sine",.26);playTone(554,.10,"sine",.28,.08);playTone(659,.16,"sine",.30,.16)}
+  else if(kind==="switch"){playTone(500,.08,"sine",.24,0,720)}
+  else if(kind==="back"){playTone(430,.09,"sine",.22,0,300)}
+  else if(kind==="copy"){playTone(780,.07,"sine",.26);playTone(1080,.11,"sine",.26,.07)}
+  else if(kind==="error"){playTone(220,.11,"sawtooth",.22);playTone(185,.16,"sawtooth",.22,.12)}
+  else playTone(460,.055,"sine",.22,0,540);
+}
+function toggleSound(){soundOn=!soundOn;try{localStorage.setItem("kimSound",soundOn?"on":"off")}catch(e){}if(soundOn)playSound("yes");render()}
+function toggleHaptic(){hapticOn=!hapticOn;try{localStorage.setItem("kimHaptic",hapticOn?"on":"off")}catch(e){}if(hapticOn)vibrate(28);playSound("switch");render()}
+
+const _wikiCache=new Map();
+function clipBio(txt){
+  const clean=String(txt||"").replace(/\s+/g," ").trim();
+  if(!clean)return "";
+  const sents=clean.match(/[^.!?]+[.!?]+/g)||[clean];
+  let out=sents[0].trim();
+  if(sents[1]&&out.length<125)out+=" "+sents[1].trim();
+  return out.length>215?out.slice(0,212).trim()+"…":out;
+}
+async function fetchPersonInfo(name){
+  const key=String(name||"").trim();
+  if(!key)return{img:"",bio:""};
+  if(_wikiCache.has(key))return _wikiCache.get(key);
+  let img="",bio="";
+  const title=key.replace(/ /g,"_");
+  for(const lang of ["tr","en"]){
+    try{
+      const url=`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+      const response=await fetch(url,{headers:{"accept":"application/json"}});
+      if(!response.ok)continue;
+      const data=await response.json();
+      if(!bio&&data.extract&&data.type!=="disambiguation")bio=clipBio(data.extract);
+      if(!img){const src=data.originalimage?.source||data.thumbnail?.source;if(src)img=src;}
+      if(img&&bio)break;
+    }catch(e){}
+  }
+  if(!img||!bio){
+    for(const lang of ["tr","en"]){
+      try{
+        const url=`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(key)}&gsrlimit=2&prop=pageimages|extracts&pithumbsize=500&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`;
+        const response=await fetch(url);
+        if(!response.ok)continue;
+        const data=await response.json();
+        const pages=Object.values(data.query?.pages||{}).sort((a,b)=>(a.index||9)-(b.index||9));
+        if(!img){const src=pages.find(p=>p.thumbnail?.source)?.thumbnail?.source;if(src)img=src;}
+        if(!bio){const ex=pages.find(p=>p.extract)?.extract;if(ex)bio=clipBio(ex);}
+        if(img&&bio)break;
+      }catch(e){}
+    }
+  }
+  const res={img,bio};
+  _wikiCache.set(key,res);
+  return res;
+}
+async function fetchPersonPhoto(name){return(await fetchPersonInfo(name)).img;}
+function revealPhoto(name){
+  if(!name)return "";
+  return `<div class="person-photo-wrap"><img class="person-photo loading" data-person-photo="${esc(name)}" alt="${esc(name)} fotoğrafı" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Crect width='100%25' height='100%25' fill='%2318181f'/%3E%3Ctext x='50%25' y='50%25' fill='%238e8e9a' font-size='15' text-anchor='middle' dominant-baseline='middle'%3EFoto%C4%9Fraf y%C3%BCkleniyor...%3C/text%3E%3C/svg%3E"></div><div class="person-bio" data-person-bio="${esc(name)}"></div>`;
+}
+async function loadRevealPhoto(){
+  const img=$("img[data-person-photo]");if(!img||img.dataset.loaded==="1")return;
+  img.dataset.loaded="1";
+  const name=img.dataset.personPhoto;
+  const info=await fetchPersonInfo(name);
+  const bioEl=$("[data-person-bio]");
+  if(bioEl&&bioEl.dataset.personBio===name&&info.bio)bioEl.textContent=info.bio;
+  if(info.img){img.src=info.img;img.classList.remove("loading");return;}
+  img.alt=`${name} için fotoğraf bulunamadı`;
+  img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Crect width='100%25' height='100%25' fill='%2318181f'/%3E%3Ctext x='50%25' y='50%25' fill='%238e8e9a' font-size='15' text-anchor='middle' dominant-baseline='middle'%3EFoto%C4%9Fraf bulunamad%C4%B1%3C/text%3E%3C/svg%3E";
+  img.classList.remove("loading");
+}
+function soloEnd(t,userWon=true){
+  flashGlow(userWon?"win":"lose");
+  playSound(userWon?"win":"lose");
+  sg.photoName=sg.secret?.n||(String(t).startsWith("Bildim:")?sg.cur?.g?.n:"");
+  sg.res=t;
+  sg.userWon=!!userWon;
+  if(soloMode==="survival"&&surv&&!sg.statsRecorded){
+    if(userWon)surv.score++;
+    else surv.lives=Math.max(0,surv.lives-1);
+    surv.history.push({name:sg.secret?.n||"?",won:!!userWon,qn:sg.qn});
+    if(surv.lives<=0)sg.survOver=true;
+  }
+  if(!sg.statsRecorded){
+    sg.statsRecorded=true;
+    const modeName=sg.isDaily?"daily":soloMode;
+    const isNewBest=recordGameStats({won:!!userWon,mode:modeName,qn:sg.qn,dailyDate:sg.dailyDate,survivalScore:soloMode==="survival"&&surv?surv.score:undefined});
+    pushHistory({name:sg.photoName||"?",won:!!userWon,mode:modeName,qn:sg.qn});
+    if(isNewBest&&surv)surv.newBest=true;
+  }
+  if(sg.isDaily){
+    if(!loadDailyState(sg.dailyDate))saveDailyState(userWon);
+    clearDailyProgress();
+  }
+  render();
+}
+const STLIM=20;let stKey="",stEnd=0,stInt=null,stFired="",stBeep=-1;
+const isSoloThinkLike=()=>soloMode==="think"||soloMode==="daily"||soloMode==="survival";
+function soloTick(){
+  if(view!=="solo"||!soloTimerOn||!sg||sg.res||sg.picking||sg.aiBusy||sg.limit||sg.askError||(soloMode==="guess"&&!sg.cur)||(isSoloThinkLike()&&!sg.secret))return;
+  const left=Math.max(0,Math.ceil((stEnd-Date.now())/1000));
+  const el=$("#stm");if(el)el.textContent=left+" sn";
+  if(left>0&&left<=7&&left!==stBeep){stBeep=left;playSound(left<=3?"tick2":"tick");}
+  if(left>0||stFired===stKey)return;
+  stFired=stKey;
+  if(soloMode==="guess"){
+    soloAns(sg.cur?.g?"y":"?");
+  }else{
+    sg.qn++;sg.userLog.push({q:"Süre doldu",a:"Pas"});
+    playSound("no");
+    if(sg.qn>=soloCap())sg.limit=true;
+    saveDailyProgress();
+    render();
+  }
+}
+function syncSoloTimer(){
+  if(view!=="solo"||!soloTimerOn||!sg||sg.res||sg.picking||sg.aiBusy||sg.limit||sg.askError||(soloMode==="guess"&&!sg.cur)||(isSoloThinkLike()&&!sg.secret)){
+    if(stInt){clearInterval(stInt);stInt=null;}
+    stKey="";return;
+  }
+  const key=[soloMode,surv?.round||0,sg.qn,sg.wr,sg.guessWrong,sg.cur?.aiQuestion||sg.cur?.g?.n||""].join("|");
+  if(key!==stKey){stKey=key;stEnd=Date.now()+STLIM*1000;stFired="";stBeep=-1;}
+  if(!stInt)stInt=setInterval(soloTick,250);
+  soloTick();
+}
+function survBarHtml(){
+  if(soloMode!=="survival"||!surv)return "";
+  const dots=Array.from({length:surv.maxLives},(_,i)=>`<span class="life-dot ${i>=surv.lives?"lost":""}"></span>`).join("");
+  return `<div class="surv-bar"><span>Tur <b>${surv.round}</b> · Skor: <b>${surv.score}</b></span><span class="lives"><span class="mut">Can: ${surv.lives}/${surv.maxLives}</span>${dots}</span></div>`;
+}
+function soloView(){
+  if(sg.res){
+    const won=sg.userWon!==null&&sg.userWon!==undefined?sg.userWon:String(sg.res||"").startsWith("Doğru");
+    if(soloMode==="survival"&&surv){
+      if(sg.survOver){
+        const best=loadStats().survivalBest;
+        const hist=surv.history.length?`<div class="log">${surv.history.map((x,i)=>`<div><b>${i+1}. ${esc(x.name)}</b> — <span class="${x.won?"res-win":"res-lose"}">${x.won?"Bilindi":"Bilemedin"}</span></div>`).join("")}</div>`:"";
+        return `<div class="card lose">${survBarHtml()}<div class="big res-lose">Hayatta Kalma Bitti</div><p class="mut">Son isim: <b>${esc(sg.photoName||"?")}</b></p>${revealPhoto(sg.photoName)}<div class="stats-grid"><div class="stat"><div class="stat-val">${surv.score}</div><div class="stat-lbl">Skorun</div></div><div class="stat"><div class="stat-val ${surv.newBest?"win":""}">${best}</div><div class="stat-lbl">${surv.newBest?"Yeni Rekor":"Survival Rekoru"}</div></div></div>${hist}<button class="pri" data-a="survrestart">Tekrar oyna</button><button data-a="menu">Ana menü</button></div>`;
+      }
+      return `<div class="card ${won?"win":"lose"}">${survBarHtml()}<div class="big ${won?"res-win":"res-lose"}">${esc(sg.res)}</div>${revealPhoto(sg.photoName)}<p class="mut">${won?"Skor +1 arttı. Hazırsan sonraki tura geç.":"1 can gitti. Kalan canlarınla devam edebilirsin."}</p><button class="pri" data-a="survnext">Sonraki tur</button><button data-a="menu">Ana menü</button></div>`;
+    }
+    const dailyInfo=sg.isDaily?`<p class="mut">Günün Ünlüsü (${esc(sg.dailyDate||todayKey())})</p><button class="pri" data-a="sharedaily">${sg.copied?"Kopyalandı":"Sonucu paylaş / kopyala"}</button>`:`<p class="mut">Zorluk: ${LEVELS[difficulty].name}</p><button class="pri" data-a="snext">Tekrar oyna</button>`;
+    return `<div class="card ${won?"win":"lose"}"><div class="big ${won?"res-win":"res-lose"}">${esc(sg.res)}</div>${revealPhoto(sg.photoName)}${dailyInfo}<button data-a="menu">Ana menü</button></div>`;
+  }
+  const timerBadge=soloTimerOn&&!sg.limit?` · <b id="stm"></b>`:"";
+  const rpBadge=roleplayOn&&isSoloThinkLike()?` · Rol Yapma`:"";
+  if((soloMode==="think"||soloMode==="survival")&&(sg.picking||!sg.secret)){
+    const pickTxt=cat==="kur"?"Karakter seçiliyor…":cat==="tar"?"Tarihi kişi seçiliyor…":cat==="yt"?"İçerik üreticisi seçiliyor…":"Ünlü seçiliyor…";
+    return `<div class="card">${survBarHtml()}<div class="mut">${esc(CATS[cat]||CATS.x)} · ${LEVELS[difficulty].name}${rpBadge}</div><div class="q">${pickTxt}</div><button class="link" data-a="menu">Ana menüye dön</button></div>`;
+  }
+  if(isSoloThinkLike()){
+    const hintCap=soloHintCap();
+    const hintsLeft=Math.max(0,hintCap-soloHintsUsed());
+    const header=sg.isDaily
+      ?`Günün Ünlüsü · ${sg.qn}/${soloCap()} soru${rpBadge}${timerBadge}`
+      :soloMode==="survival"
+      ?`Hayatta Kalma · ${esc(CATS[cat]||CATS.x)} · ${LEVELS[difficulty].name} · ${sg.qn}/${soloCap()} soru${rpBadge}${timerBadge}`
+      :`Bilgisayar bir isim tuttu · ${esc(CATS[cat]||CATS.x)} · ${LEVELS[difficulty].name} · ${sg.qn}/${soloCap()} soru${rpBadge}${timerBadge}`;
+    const blurBlock=sg.photoHintUrl&&sg.photoHintLevel>0
+      ?`<div class="blur-wrap"><img class="blur-photo blur-${sg.photoHintLevel}" src="${esc(sg.photoHintUrl)}" alt="Bulanık fotoğraf ipucu"></div><div class="blur-cap">${sg.photoHintLevel===1?"Bulanık fotoğraf ipucu (1/2)":"Daha net fotoğraf ipucu (2/2)"}</div>`
+      :"";
+    const photoBtnLabel=sg.aiBusy&&sg.aiAction==="photo"
+      ?"Fotoğraf aranıyor…"
+      :sg.photoHintMissing
+      ?"Fotoğraf yok"
+      :sg.photoHintLevel===0
+      ?"Fotoğraf İpucu"
+      :sg.photoHintLevel===1
+      ?"Fotoğrafı Netleştir"
+      :"Fotoğraf (2/2)";
+    const photoBtnDisabled=sg.limit||sg.aiBusy||hintsLeft<=0||sg.photoHintMissing||sg.photoHintLevel>=2;
+    const hintRow=hintCap>0
+      ?`<div class="row"><button data-a="thinkhint" ${sg.limit||sg.aiBusy||hintsLeft<=0?"disabled":""}>${sg.aiBusy&&sg.aiAction==="hint"?"İpucu alınıyor…":`Metin İpucu (${hintsLeft}/${hintCap})`}</button><button data-a="thinkphoto" ${photoBtnDisabled?"disabled":""}>${photoBtnLabel}</button></div>`
+      :"";
+    const jokerRow=`<div class="row"><button data-a="jokerletter" ${sg.aiBusy||sg.jokerLetter?"disabled":""}>${sg.jokerLetter?"İlk Harf Açıldı":"İlk Harf Jokeri"}</button><button data-a="jokerera" ${sg.aiBusy||sg.jokerEra?"disabled":""}>${sg.aiBusy&&sg.aiAction==="joker"?"Açılıyor…":sg.jokerEra?"Ülke/Dönem Açıldı":"Ülke / Dönem Jokeri"}</button></div>`;
+    const jokerBox=(sg.jokerLetter||sg.jokerEra)
+      ?`<div class="joker-box">${sg.jokerLetter?`<div><span class="mut">İlk Harf:</span> <span class="joker-mask">${esc(sg.jokerLetter)}</span></div>`:""}${sg.jokerEra?`<div style="${sg.jokerLetter?"margin-top:6px":""}"><span class="mut">Ülke / Dönem:</span> <b>${esc(sg.jokerEra)}</b></div>`:""}</div>`
+      :"";
+    let guessFeedback="";
+    if(sg.lastGuess){
+      const tm=tempMeta(sg.lastTemp);
+      const histItems=[...(sg.guessHistory||[])].sort((a,b)=>(b.lvl||0)-(a.lvl||0)).slice(0,4);
+      const histRows=histItems.length>1
+        ?`<div class="temp-list">${histItems.map(x=>{const xm=tempMeta(x.temp);return`<div class="temp-item"><b>${esc(x.name)}</b><span class="temp-badge l${xm.lvl||1}">${esc(xm.lbl)}</span></div>`;}).join("")}</div>`
+        :"";
+      guessFeedback=`<div class="temp-panel ${tm.cls}"><div class="temp-left"><div class="mut" style="font-size:13px">“${esc(sg.lastGuess)}” değil.</div>${sg.lastTemp?`<div class="temp-cur">${esc(sg.lastTemp)}</div>`:""}${histRows}</div><div class="thermo" aria-label="Sıcaklık: ${esc(tm.lbl)}"><div class="thermo-tube"><div class="thermo-fill" style="height:${tm.pct}%;background:${tm.col}"></div></div><div class="thermo-bulb" style="background:${tm.col};box-shadow:0 0 12px ${tm.glow}"></div><div class="thermo-lbl">${esc(tm.lbl)}</div></div></div>`;
+    }
+    const exCat=sg.isDaily?"daily":cat;
+    const qPlaceholder=randomQuestionExample(exCat,roleplayOn,`ask|${soloEpoch}|${sg.qn}|${exCat}|${roleplayOn?1:0}`);
+    return `<div class="card">${survBarHtml()}<div class="mut">${header}</div><div class="q">${roleplayOn?"Beni bulabilir misin? Sor bakalım.":"Aklımdaki ismi bulabilir misin?"}</div>${blurBlock}${jokerBox}${sg.userLog.map(x=>x.isHint?`<div class="pl"><span><b>${esc(x.q)}:</b> ${esc(x.a)}</span></div>`:`<div class="pl"><span>${esc(x.q)}</span><b>${esc(x.a)}</b></div>`).join("")}<label class="mut">Sorunu kendin yaz</label><input id="askq" placeholder="${esc(qPlaceholder)}" maxlength="100" value="${esc(sg.pendingQuestion||"")}" ${sg.limit||sg.aiBusy?"disabled":""}><button class="pri" data-a="thinkask" ${sg.limit||sg.aiBusy?"disabled":""}>${sg.aiBusy&&sg.aiAction==="ask"?"Düşünüyor…":"Soruyu sor"}</button>${hintRow}${jokerRow}${sg.photoHintMsg?`<p class="mut">${esc(sg.photoHintMsg)}</p>`:""}${sg.askError?errorBox(sg.askError)+(sg.pendingQuestion?`<button data-a="retryquestion">Soruyu düzenle</button>`:""):""}<p class="mut">İstediğin soruyu sorabilirsin; cevaplar kısa ve doğal olur.${hintCap>0?" İpuçları 1 soru hakkı harcar; jokerler ücretsizdir.":" Jokerler soru hakkı harcamaz."}</p><input id="guessq" placeholder="Tahminin kim? (soyad veya lakap da olur)" maxlength="60" value="${esc(sg.pendingGuess||"")}" ${sg.aiBusy?"disabled":""}><button data-a="thinkguess" ${sg.aiBusy?"disabled":""}>${sg.aiBusy&&sg.aiAction==="guess"?"Kontrol ediliyor…":"Tahmin et"}</button>${guessFeedback}${sg.limit?`<p class="mut">Soru hakkın bitti, artık tahmin etmelisin.</p>`:""}<p class="mut">Yanlış tahmin hakkı: ${Math.max(0,soloWrongCap()-(sg.guessWrong||0))}</p>${soloMode==="survival"?`<button data-a="survskip" ${sg.aiBusy?"disabled":""}>Bilemedim / Pas Geç (-1 Can)</button>`:""}<button class="link" data-a="menu">Ana menüye dön</button></div>`;
+  }
+  const logBlock=(sg.aiLog&&sg.aiLog.length)?`<div class="log">${sg.aiLog.map(x=>`<div><b>${esc(x.q)}</b> → <b>${esc(x.a)}</b></div>`).join("")}</div>`:"";
+  if(sg.aiBusy)return `<div class="card"><div class="mut">Yapay zeka · ${LEVELS[difficulty].name}${timerBadge}</div><div class="q">Düşünüyor…</div>${logBlock}<button class="link" data-a="menu">Ana menüye dön</button></div>`;
+  if(sg.askError)return `<div class="card"><div class="mut">Yapay zeka · ${LEVELS[difficulty].name}</div>${errorBox(sg.askError)}<button class="pri" data-a="airetry">Tekrar dene</button><button class="link" data-a="menu">Ana menüye dön</button></div>`;
+  const c=sg.cur;
+  if(!c)return `<div class="card"><div class="q">Hazırlanıyor…</div><button class="link" data-a="menu">Ana menüye dön</button></div>`;
+  if(c.g)return `<div class="card"><div class="mut">Bence aklındaki kişi… · ${LEVELS[difficulty].name}${timerBadge}</div><div class="big">${esc(c.g.n)}</div>${logBlock}<div class="row"><button class="yes" data-a="sa" data-v="d">Bildin</button><button class="no" data-a="sa" data-v="y">Yok be</button></div><button class="link" data-a="menu">Ana menüye dön</button></div>`;
+  return `<div class="card"><div class="mut">Soru ${sg.qn}/${soloCap()} · Yapay zeka · ${LEVELS[difficulty].name}${timerBadge}</div>${logBlock}<div class="q">${esc(c.aiQuestion||"")}</div><div class="row"><button class="yes" data-a="sa" data-v="Evet">Evet</button><button class="no" data-a="sa" data-v="Hayır">Hayır</button></div><button data-a="sa" data-v="?">Bilmiyorum / Alakasız</button>${sg.rx?`<div class="mut"><i>${esc(sg.rx)}</i></div>`:""}<button class="link" data-a="menu">Ana menüye dön</button></div>`;
+}
+
+// ===== ONLINE (PeerJS, kurucu merkez) =====
+const LOBBY_TIMERS=[0,15,20,30,45];
+const LOBBY_CAPS=[7,10,15,20,0];
+const LOBBY_GUESSES=[1,2,3,4,5];
+const LOBBY_CFG_KEY="kimLobbyCfg.v1";
+let onlineAiEpoch=0;
+function sanitizeLobbyCfg(c){
+  const o=c&&typeof c==="object"?c:{};
+  const mode=o.mode==="ai"?"ai":"classic";
+  const teams=!!o.teams;
+  const timer=LOBBY_TIMERS.includes(Number(o.timer))?Number(o.timer):20;
+  const cap=LOBBY_CAPS.includes(Number(o.cap))?Number(o.cap):20;
+  const guesses=LOBBY_GUESSES.includes(Number(o.guesses))?Number(o.guesses):3;
+  return{mode,teams,timer,cap,guesses};
+}
+function loadSavedLobbyCfg(){
+  try{return sanitizeLobbyCfg(JSON.parse(localStorage.getItem(LOBBY_CFG_KEY)||"{}"));}catch(e){return{mode:"classic",teams:false,timer:20,cap:20,guesses:3};}
+}
+function saveLobbyCfg(c){try{localStorage.setItem(LOBBY_CFG_KEY,JSON.stringify(sanitizeLobbyCfg(c)))}catch(e){}}
+const roomCfg=s=>sanitizeLobbyCfg(s?.cfg);
+const teamName=t=>t==="red"?"Kırmızı":t==="blue"?"Mavi":"";
+function nextBalancedTeam(s){
+  const all=[...(s?.players||[]),...(s?.spectators||[])];
+  const rc=all.filter(p=>p.team==="red").length,bc=all.filter(p=>p.team==="blue").length;
+  return rc<=bc?"red":"blue";
+}
+function ensureTeams(s){
+  if(!s)return;
+  const ps=s.players||[];
+  ps.forEach((p,i)=>{if(p.team!=="red"&&p.team!=="blue")p.team=i%2===0?"red":"blue";});
+  if(ps.length>=2){
+    const rc=ps.filter(p=>p.team==="red").length,bc=ps.filter(p=>p.team==="blue").length;
+    if(rc===0)ps[0].team="red";
+    else if(bc===0)ps[ps.length-1].team="blue";
+  }
+}
+const activeAskers=(s=S)=>{
+  if(!s)return [];
+  const cfg=roomCfg(s),gCap=cfg.guesses;
+  const ok=p=>(s.guesses?.[p.id]||0)<gCap;
+  if(cfg.teams&&cfg.mode==="classic"){
+    const ht=s.players.find(p=>p.id===s.holder)?.team;
+    return s.players.filter(p=>p.id!==s.holder&&(!ht||p.team!==ht)&&ok(p));
+  }
+  if(cfg.teams&&cfg.mode==="ai"){
+    const reds=s.players.filter(p=>p.team==="red"&&ok(p));
+    const blues=s.players.filter(p=>p.team==="blue"&&ok(p));
+    const out=[];
+    for(let i=0;i<Math.max(reds.length,blues.length);i++){
+      if(reds[i])out.push(reds[i]);
+      if(blues[i])out.push(blues[i]);
+    }
+    return out;
+  }
+  return s.players.filter(p=>p.id!==s.holder&&ok(p));
+};
+const roundQCount=(s=S)=>(s?.log||[]).filter(l=>l.k==="q").length;
+const isRoundQExhausted=(s=S)=>{const c=roomCfg(s).cap;return c>0&&roundQCount(s)>=c;};
+function willAnsEndRound(s,p,v){
+  if(p.k==="g"&&v==="d")return true;
+  if(p.k==="g"&&v==="y"){
+    const nextG={...(s.guesses||{}),[p.by]:(s.guesses?.[p.by]||0)+1};
+    const left=activeAskers({...s,guesses:nextG});
+    return left.length===0;
+  }
+  return false;
+}
+let peer=null,conns=[],hc=null,S=null,isHost=false,myId="",secret="",secretKey="",joinTimer=null,connectionEpoch=0;
+let hostBoundPeer=null,lastLostHostId="";
+function reset(){
+  connectionEpoch++;onlineAiEpoch++;
+  if(joinTimer){clearTimeout(joinTimer);joinTimer=null;}
+  const oldPeer=peer;
+  S=null;isHost=false;secret="";secretKey="";myId="";hc=null;conns=[];peer=null;hostBoundPeer=null;lastLostHostId="";
+  try{oldPeer&&oldPeer.destroy()}catch(e){}
+}
+const cast=()=>conns.forEach(c=>{try{if(c.open&&S)c.send({t:"st",s:S})}catch(e){}});
+function send(a){
+  if(isHost){act(a,myId);return;}
+  if(hc&&hc.open){try{hc.send(a);return}catch(e){}}
+  msg="Oda bağlantısı kesildi. Tekrar bağlanmayı dene.";render();
+}
+function bindHostConnections(){
+  if(!peer||hostBoundPeer===peer)return;
+  hostBoundPeer=peer;
+  peer.on("connection",c=>{
+    if(!conns.some(x=>x.peer===c.peer))conns.push(c);
+    c.on("data",d=>act(d,c.peer));
+    c.on("close",()=>drop(c.peer));
+    c.on("open",()=>{
+      const known=S&&(S.players.some(p=>p.id===c.peer)||(S.spectators||[]).some(p=>p.id===c.peer));
+      if(known){try{c.send({t:"st",s:S})}catch(e){}}
+    });
+  });
+}
+function stableHostIndex(players,seed){
+  if(!players.length)return 0;
+  let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))|0;
+  return (h>>>0)%players.length;
+}
+function closeRoomAfterHostExit(message){reset();view="menu";msg=message;render();}
+function connectToNewHost(target,attempt=0){
+  if(!S||!peer||S.host!==target||isHost)return;
+  try{hc&&hc.close()}catch(e){}
+  hc=null;
+  try{
+    const connection=peer.connect(target,{reliable:true});hc=connection;
+    connection.on("data",d=>{
+      if(d?.t==="kicked"){closeRoomAfterHostExit("Oda sahibi tarafından odadan çıkarıldın.");return;}
+      if(d?.t==="st"&&d.s?.host===target&&S?.host===target){
+        S=d.s;lastLostHostId="";if(joinTimer){clearTimeout(joinTimer);joinTimer=null;}
+        view="online";msg="Oda yeni sahibine bağlandı.";render();
+      }
+    });
+    const retryOrFail=()=>{
+      if(!S||S.host!==target||isHost)return;
+      if(attempt<2){joinTimer=setTimeout(()=>connectToNewHost(target,attempt+1),1500);}
+      else onHostLost(target);
+    };
+    connection.on("close",retryOrFail);
+    connection.on("error",retryOrFail);
+    joinTimer=setTimeout(()=>{if(S&&S.host===target&&!isHost&&(!hc||!hc.open))retryOrFail();},8000);
+  }catch(e){closeRoomAfterHostExit("Yeni oda sahibine bağlanılamadı; oda bağlantısı kapatıldı.");}
+}
+function onHostLost(lostHostId){
+  if(!S||!peer)return;
+  const oldHost=lostHostId||S.host;
+  if(S.host!==oldHost||lastLostHostId===oldHost)return;
+  if(joinTimer){clearTimeout(joinTimer);joinTimer=null;}
+  lastLostHostId=oldHost;
+  const previousPlayers=[...S.players];
+  const previousCount=previousPlayers.length;
+  const wasHolder=S.holder===oldHost;
+  const isAiMod=roomCfg(S).mode==="ai";
+  const oldAskers=activeAskers(S);
+  const currentAsker=S.phase==="ask"&&oldAskers.length?oldAskers[S.turn%oldAskers.length]?.id:null;
+  const wasPendingAsker=(S.phase==="ans"||S.phase==="ai_busy")&&S.pend?.by===oldHost;
+  const remaining=previousPlayers.filter(p=>p.id!==oldHost);
+  if(previousCount<=2||remaining.length<2){
+    closeRoomAfterHostExit("Oda sahibi ayrıldığı için iki kişilik oda kapatıldı.");return;
+  }
+  const newHost=remaining[stableHostIndex(remaining,S.code+oldHost+S.round)].id;
+  S.players=remaining;S.host=newHost;S.code=newHost;
+  const nhObj=S.players.find(p=>p.id===newHost);if(nhObj)nhObj.ready=true;
+  const newAskers=activeAskers(S);
+  const mustResetRound=(wasHolder||isAiMod||(!newAskers.length&&["ask","ans","ai_busy"].includes(S.phase)))&&["pick","ai_pick","ask","ans","ai_busy"].includes(S.phase);
+  if(mustResetRound){
+    S.phase=isAiMod?"ai_pick":"pick";S.holder=isAiMod?"__AI__":newHost;S.pend=null;S.turn=0;S.log=[];S.guesses={};S.hintsUsed=0;S.onlineHints=[];S.lastTemp="";S.res=null;S.fastest=null;S.aiErr="";
+  }else if(wasPendingAsker){
+    S.phase="ask";S.pend=null;
+    S.turn=newAskers.length?Math.max(0,newAskers.findIndex(p=>p.id===oldAskers[(S.turn+1)%oldAskers.length]?.id)):0;
+  }else if(S.phase==="ask"&&currentAsker){
+    if(currentAsker===oldHost)S.turn=newAskers.length?S.turn%newAskers.length:0;
+    else S.turn=Math.max(0,newAskers.findIndex(p=>p.id===currentAsker));
+  }
+  if(myId===newHost){
+    try{hc&&hc.close()}catch(e){}
+    hc=null;conns=[];hostBoundPeer=null;isHost=true;
+    if(mustResetRound){secret="";secretKey="";}
+    bindHostConnections();msg="Oda sahibi ayrıldı; oda yeni sahibine geçti.";
+    if(mustResetRound&&isAiMod)hostAiPick();
+    else render();
+  }else{
+    isHost=false;conns=[];
+    connectToNewHost(newHost,0);
+  }
+}
+function openRoom(host){
+  if(!window.Peer){msg="Bağlantı kütüphanesi yüklenemedi (internet?).";return render()}
+  if(!myName.trim()){msg="Önce bir isim yaz.";return render()}
+  const name=myName.trim().slice(0,16);msg="Bağlanılıyor…";render();
+  reset();
+  const epoch=++connectionEpoch;
+  if(host){
+    lastLostHostId="";hostBoundPeer=null;
+    const code=Math.random().toString(36).slice(2,8).padEnd(6,"x");
+    const newPeer=new Peer("kim-"+code);peer=newPeer;
+    newPeer.on("open",id=>{
+      if(epoch!==connectionEpoch||peer!==newPeer)return;
+      myId=id;isHost=true;
+      S={phase:"lobby",code,host:id,cat,cfg:loadSavedLobbyCfg(),round:0,holder:"",players:[{id,name,score:0,team:"red",ready:true}],spectators:[],teamScores:{red:0,blue:0},streaks:{},log:[],guesses:{},hintsUsed:0,onlineHints:[],lastTemp:"",turnAt:0,fastest:null,aiErr:""};
+      bindHostConnections();msg="";view="online";render();
+    });
+    newPeer.on("error",()=>{
+      if(epoch!==connectionEpoch||peer!==newPeer||S)return;
+      msg="Oda kurulamadı, tekrar dene.";reset();view="make";render();
+    });
+  }else{
+    const newPeer=new Peer();peer=newPeer;
+    newPeer.on("open",id=>{
+      if(epoch!==connectionEpoch||peer!==newPeer)return;
+      myId=id;
+      const rawCode=codeIn.trim();
+      const target=rawCode.length===6?"kim-"+rawCode.toLowerCase():rawCode;
+      hc=newPeer.connect(target,{reliable:true});
+      hc.on("open",()=>{if(epoch===connectionEpoch&&hc)hc.send({t:"hello",name})});
+      hc.on("data",d=>{
+        if(epoch!==connectionEpoch||!d)return;
+        if(d.t==="kicked"){closeRoomAfterHostExit("Oda sahibi tarafından odadan çıkarıldın.");return;}
+        if(d.t!=="st"||!d.s)return;
+        if(joinTimer){clearTimeout(joinTimer);joinTimer=null;}
+        S=d.s;view="online";msg="";render();
+      });
+      hc.on("close",()=>{
+        if(epoch!==connectionEpoch)return;
+        if(S&&S.host===target)onHostLost(target);
+        else if(!S){reset();view="join";msg="Bağlantı kurulamadı.";render();}
+      });
+      joinTimer=setTimeout(()=>{
+        if(epoch===connectionEpoch&&peer===newPeer&&!S){reset();view="join";msg="Oda bulunamadı ya da dolu.";render();}
+      },12000);
+    });
+    newPeer.on("error",()=>{
+      if(epoch===connectionEpoch&&peer===newPeer&&!S){reset();view="join";msg="Bağlanılamadı.";render();}
+    });
+  }
+}
+const asker=()=>{const g=activeAskers(S);return g.length?g[S.turn%g.length]:null;};
+const nm=id=>{
+  if(id==="__AI__")return "Yapay Zekâ";
+  const p=S?.players?.find(x=>x.id===id)||(S?.spectators||[]).find(x=>x.id===id);
+  return esc(p?.name||"?");
+};
+const displayCode=c=>c.length===6?c.toUpperCase():c;
+function pickHolderForRound(s){
+  const cfg=roomCfg(s);
+  if(cfg.mode==="ai")return "__AI__";
+  if(cfg.teams){
+    ensureTeams(s);
+    const targetTeam=s.round%2===0?"red":"blue";
+    const group=s.players.filter(p=>p.team===targetTeam);
+    if(group.length)return group[Math.floor(s.round/2)%group.length].id;
+  }
+  return s.players[s.round%s.players.length].id;
+}
+async function hostAiPick(){
+  if(!S||!isHost)return;
+  const epoch=++onlineAiEpoch;
+  const s=S;
+  s.phase="ai_pick";s.aiErr="";cast();render();
+  const alive=()=>epoch===onlineAiEpoch&&isHost&&S===s&&s.phase==="ai_pick";
+  const recent=loadRecentPicks();
+  let picked="";
+  try{
+    const name=await askGemini("pick",{cat:s.cat,difficulty:"orta",exclude:recent});
+    if(!alive())return;
+    const clean=String(name||"").trim();
+    if(clean.length>=2&&clean.length<=70&&!clean.includes("?"))picked=clean;
+  }catch(e){}
+  if(!alive())return;
+  if(!picked){
+    const list=pool(s.cat);
+    const fam=list.filter(d=>TIER_SETS.kolay.has(d._n)||TIER_SETS.orta.has(d._n));
+    const src=fam.length?fam:list;
+    picked=src[Math.floor(Math.random()*src.length)]?.n||"Lewis Hamilton";
+  }
+  secret=picked;secretKey=`${s.round}|__AI__`;
+  pushRecentPick(picked);
+  s.phase="ask";s.turnAt=Date.now();s.aiErr="";
+  cast();render();
+}
+function finishOnlineAnswer(s,p,val,tempHint="",revealName=""){
+  const cfg=roomCfg(s);
+  const oldActive=activeAskers(s);
+  const nextId=oldActive.length?oldActive[(s.turn+1)%oldActive.length]?.id:null;
+  const ends=willAnsEndRound(s,p,val);
+  s.log.push({by:p.by,t:p.t,k:p.k,a:val,temp:tempHint||""});
+  if(p.k==="g"&&val==="y"){
+    s.guesses=s.guesses||{};
+    s.guesses[p.by]=(s.guesses[p.by]||0)+1;
+    if(tempHint)s.lastTemp=tempHint;
+  }
+  const w=p.k==="g"&&val==="d"?p.by:null;
+  if(ends){
+    let winTeam=null;
+    if(cfg.teams){
+      s.teamScores=s.teamScores||{red:0,blue:0};
+      if(w){
+        winTeam=s.players.find(x=>x.id===w)?.team||null;
+        if(winTeam)s.teamScores[winTeam]=(s.teamScores[winTeam]||0)+3;
+        const wp=s.players.find(x=>x.id===w);if(wp)wp.score+=3;
+      }else if(s.holder!=="__AI__"){
+        winTeam=s.players.find(x=>x.id===s.holder)?.team||null;
+        if(winTeam)s.teamScores[winTeam]=(s.teamScores[winTeam]||0)+3;
+        const hp=s.players.find(x=>x.id===s.holder);if(hp)hp.score+=3;
+      }
+    }else{
+      s.players.forEach(x=>x.score+=w?(x.id===w?3:(s.holder!=="__AI__"&&x.id===s.holder?1:0)):(s.holder!=="__AI__"&&x.id===s.holder?3:0));
+    }
+    // Raund sonu mini ödüller & seri
+    s.streaks=s.streaks||{};
+    const streakWinner=w||(s.holder!=="__AI__"?s.holder:null);
+    for(const pl of s.players){
+      if(streakWinner&&pl.id===streakWinner)s.streaks[pl.id]=(s.streaks[pl.id]||0)+1;
+      else s.streaks[pl.id]=0;
+    }
+    const awards=[];
+    const qUsed=roundQCount(s);
+    if(w){
+      if((s.guesses?.[w]||0)===0)awards.push("Keskin Nişancı: İlk tahminde bildi");
+      if(qUsed<=5)awards.push(`Hızlı Zihin: ${qUsed} soruda bildi`);
+      if((s.streaks[w]||0)>=2)awards.push(`Seri Galip: ${s.streaks[w]} raund üst üste`);
+    }else if(s.holder!=="__AI__"){
+      awards.push("Gizem Ustası: Kimse bilemedi");
+      if((s.streaks[s.holder]||0)>=2)awards.push(`Yenilmez Tutan: ${s.streaks[s.holder]} raund üst üste`);
+    }else{
+      awards.push("Yapay Zekâ Kazandı");
+    }
+    if(s.fastest?.by){
+      const fn=s.players.find(x=>x.id===s.fastest.by)?.name;
+      if(fn)awards.push(`En Hızlı Hamle: ${fn} (${(s.fastest.ms/1000).toFixed(1)} sn)`);
+    }
+    s.res={name:String(revealName||"?").slice(0,70),winner:w,winTeam,awards};
+    s.pend=null;s.phase="end";
+  }else{
+    const newActive=activeAskers(s);
+    if(p.k==="g"&&val==="y"&&(s.guesses?.[p.by]||0)>=cfg.guesses){
+      const bn=s.players.find(x=>x.id===p.by)?.name||"Oyuncu";
+      s.note=bn+" tahmin hakkını bitirdi.";
+    }
+    const ni=nextId?newActive.findIndex(x=>x.id===nextId):-1;
+    s.phase="ask";s.pend=null;s.turn=ni>=0?ni:0;s.turnAt=Date.now();
+  }
+}
+async function hostAiTurn(p){
+  if(!S||!isHost||!p)return;
+  const epoch=++onlineAiEpoch;
+  const s=S;
+  const alive=()=>epoch===onlineAiEpoch&&isHost&&S===s&&s.phase==="ai_busy";
+  try{
+    if(p.k==="q"){
+      let answer="";
+      for(let attempt=0;attempt<2&&!answer;attempt++){
+        const reply=await askGemini("answer",{secret,question:p.t,roleplay:roleplayOn});
+        if(!alive())return;
+        if(reply&&!hintLeaksName(reply,secret))answer=reply;
+      }
+      if(!answer)answer="Bu konuda daha fazla ipucu veremem.";
+      finishOnlineAnswer(s,p,answer,"",secret);
+    }else{
+      let correct=normGuess(p.t)===normGuess(secret),tempHint="";
+      if(!correct){
+        const reply=await askGemini("check",{secret,guess:p.t});
+        if(!alive())return;
+        if(norm(reply).startsWith("evet"))correct=true;
+        else if(reply.includes("|")){
+          const cand=reply.split("|").slice(1).join("|").trim();
+          if(cand&&!hintLeaksName(cand,secret))tempHint=cand;
+        }
+      }
+      finishOnlineAnswer(s,p,correct?"d":"y",tempHint,secret);
+    }
+  }catch(e){
+    if(!alive())return;
+    s.aiErr=formatAiError(e,"Yapay zekâ şu an yanıt veremedi. Tekrar dene.").message;
+    s.phase="ask";s.pend=null;
+  }
+  cast();render();
+}
+async function hostAiHint(pid){
+  if(!S||!isHost)return;
+  const epoch=++onlineAiEpoch;
+  const s=S;
+  s.phase="ai_busy";s.pend={by:pid,t:"Yapay zekâ ipucu hazırlıyor…",k:"h"};s.aiErr="";
+  cast();render();
+  const alive=()=>epoch===onlineAiEpoch&&isHost&&S===s&&s.phase==="ai_busy";
+  try{
+    let hint="";
+    for(let attempt=0;attempt<3&&!hint;attempt++){
+      const cand=await askGemini("hint",{secret,prevHints:s.onlineHints||[],roleplay:roleplayOn});
+      if(!alive())return;
+      if(cand&&!hintLeaksName(cand,secret))hint=cand;
+    }
+    if(!hint)throw new Error("İpucu üretilemedi.");
+    s.onlineHints=s.onlineHints||[];
+    s.onlineHints.push(hint);
+    s.hintsUsed=(s.hintsUsed||0)+1;
+    s.log.push({by:"__AI__",t:"AI İpucu",k:"h",a:hint});
+  }catch(e){
+    if(!alive())return;
+    s.aiErr=formatAiError(e,"Yapay zekâ ipucu alınamadı.").message;
+  }
+  s.phase="ask";s.pend=null;
+  cast();render();
+}
+function nextRound(){
+  const s=S;
+  onlineAiEpoch++;
+  // Bekleyen izleyicileri otomatik oyuna dahil et
+  if(Array.isArray(s.spectators)&&s.spectators.length){
+    for(const sp of s.spectators){
+      if(s.players.length<10&&!s.players.some(p=>p.id===sp.id)){
+        s.players.push({id:sp.id,name:sp.name,score:0,team:nextBalancedTeam(s),ready:true});
+      }
+    }
+    s.spectators=[];
+  }
+  if(roomCfg(s).teams)ensureTeams(s);
+  s.holder=pickHolderForRound(s);
+  s.round++;
+  secret="";secretKey="";
+  delete s.finalMessage;delete s.note;
+  Object.assign(s,{phase:s.holder==="__AI__"?"ai_pick":"pick",turn:0,log:[],guesses:{},hintsUsed:0,onlineHints:[],lastTemp:"",pend:null,res:null,turnAt:Date.now(),fastest:null,aiErr:""});
+  if(s.holder==="__AI__"&&isHost)hostAiPick();
+}
+function drop(pid){
+  if(!S||!isHost)return;
+  const specIdx=(S.spectators||[]).findIndex(p=>p.id===pid);
+  if(specIdx>=0){
+    S.spectators.splice(specIdx,1);
+    conns=conns.filter(c=>c.peer!==pid);
+    cast();render();return;
+  }
+  const player=S.players.find(p=>p.id===pid);
+  if(!player)return;
+  conns=conns.filter(c=>c.peer!==pid);
+  const wasHolder=S.holder===pid;
+  const wasPendingAsker=(S.phase==="ans"||S.phase==="ai_busy")&&S.pend?.by===pid;
+  const oldAskers=activeAskers(S);
+  const currentAsker=S.phase==="ask"&&oldAskers.length?oldAskers[S.turn%oldAskers.length]?.id:null;
+  S.players=S.players.filter(p=>p.id!==pid);
+  const nextAskers=activeAskers(S);
+  if(S.players.length<2&&S.phase!=="lobby"){
+    onlineAiEpoch++;
+    S.phase="final";S.pend=null;S.finalMessage="Bir oyuncu ayrıldığı için oyun sona erdi.";
+  }else if((wasHolder||(!nextAskers.length&&["ask","ans","ai_busy"].includes(S.phase)))&&["pick","ai_pick","ask","ans","ai_busy"].includes(S.phase)){
+    onlineAiEpoch++;
+    if(roomCfg(S).mode==="ai"){
+      S.turn=0;S.log=[];S.guesses={};S.hintsUsed=0;S.onlineHints=[];S.lastTemp="";S.pend=null;S.res=null;
+      S.note="Oyuncu ayrıldığı için yeni tura geçildi.";
+      hostAiPick();return;
+    }
+    S.phase="pick";S.holder=S.players[(S.round||0)%S.players.length].id;S.turn=0;S.log=[];S.guesses={};S.hintsUsed=0;S.onlineHints=[];S.lastTemp="";S.pend=null;S.res=null;
+    if(!wasHolder)S.note="Tahmin hakkı kalan oyuncu ayrıldığı için yeni tura geçildi.";
+  }else if(wasPendingAsker){
+    onlineAiEpoch++;
+    S.phase="ask";S.pend=null;S.turnAt=Date.now();
+    S.turn=nextAskers.length?Math.max(0,nextAskers.findIndex(p=>p.id===oldAskers[(S.turn+1)%oldAskers.length]?.id)):0;
+  }else if(S.phase==="ask"&&currentAsker){
+    if(currentAsker===pid)S.turn=nextAskers.length?S.turn%nextAskers.length:0;
+    else S.turn=Math.max(0,nextAskers.findIndex(p=>p.id===currentAsker));
+  }
+  cast();render();
+}
+function act(d,pid){
+  const s=S;if(!s||!d)return;
+  const me=s.players.find(p=>p.id===pid);
+  const isSpec=(s.spectators||[]).some(p=>p.id===pid);
+  if(d.t==="hello"){
+    if(me||isSpec){cast();return;}
+    const total=s.players.length+(s.spectators?.length||0);
+    if(total>=10)return;
+    const cleanName=String(d.name||"Oyuncu").slice(0,16);
+    if(s.phase==="lobby"){
+      s.players.push({id:pid,name:cleanName,score:0,team:nextBalancedTeam(s),ready:false});
+    }else{
+      s.spectators=s.spectators||[];
+      s.spectators.push({id:pid,name:cleanName,score:0,team:nextBalancedTeam(s),ready:true});
+    }
+  }else if(!me)return;
+  else if(d.t==="cfg"&&pid===s.host&&s.phase==="lobby"){
+    const cfg=roomCfg(s);
+    if(d.k==="cat"&&Object.prototype.hasOwnProperty.call(CATS,d.v)){s.cat=String(d.v);}
+    else if(d.k==="mode"&&(d.v==="classic"||d.v==="ai")){cfg.mode=d.v;s.cfg=cfg;if(isHost)saveLobbyCfg(cfg);}
+    else if(d.k==="teams"){cfg.teams=!!Number(d.v);if(cfg.teams)ensureTeams(s);s.cfg=cfg;if(isHost)saveLobbyCfg(cfg);}
+    else if(d.k==="timer"&&LOBBY_TIMERS.includes(Number(d.v))){cfg.timer=Number(d.v);s.cfg=cfg;if(isHost)saveLobbyCfg(cfg);}
+    else if(d.k==="cap"&&LOBBY_CAPS.includes(Number(d.v))){cfg.cap=Number(d.v);s.cfg=cfg;if(isHost)saveLobbyCfg(cfg);}
+    else if(d.k==="guesses"&&LOBBY_GUESSES.includes(Number(d.v))){cfg.guesses=Number(d.v);s.cfg=cfg;if(isHost)saveLobbyCfg(cfg);}
+    else return;
+  }
+  else if(d.t==="ready"&&s.phase==="lobby"&&pid!==s.host){
+    me.ready=!me.ready;
+  }
+  else if(d.t==="team"&&s.phase==="lobby"&&roomCfg(s).teams){
+    me.team=me.team==="red"?"blue":"red";
+  }
+  else if(d.t==="kick"&&pid===s.host&&d.pid&&d.pid!==s.host){
+    const targetConn=conns.find(c=>c.peer===d.pid);
+    if(targetConn){try{if(targetConn.open)targetConn.send({t:"kicked"});}catch(e){}setTimeout(()=>{try{targetConn.close()}catch(e){}},80);}
+    drop(d.pid);
+    return;
+  }
+  else if(d.t==="start"&&pid===s.host&&s.phase==="lobby"&&s.players.length>1){
+    if(roomCfg(s).teams){
+      const rc=s.players.filter(p=>p.team==="red").length,bc=s.players.filter(p=>p.team==="blue").length;
+      if(rc<1||bc<1)return;
+    }
+    s.teamScores={red:0,blue:0};s.streaks={};
+    nextRound();
+  }
+  else if(d.t==="next"&&pid===s.host&&s.phase==="end")nextRound();
+  else if(d.t==="final"&&pid===s.host){onlineAiEpoch++;s.phase="final";}
+  else if(d.t==="pick"&&pid===s.holder&&s.phase==="pick"){s.phase="ask";s.turnAt=Date.now();}
+  else if(d.t==="ohint"&&pid===s.holder&&s.phase==="ask"&&s.holder!=="__AI__"&&(s.hintsUsed||0)<3){
+    const h=typeof d.x==="string"?d.x.trim().slice(0,100):"";if(!h)return;
+    s.hintsUsed=(s.hintsUsed||0)+1;
+    s.log.push({by:pid,t:"İpucu",k:"h",a:h});
+  }
+  else if(d.t==="aihint"&&s.phase==="ask"&&s.holder==="__AI__"&&(s.hintsUsed||0)<2&&(pid===s.host||pid===asker()?.id)){
+    if(isHost)hostAiHint(pid);
+    return;
+  }
+  else if((d.t==="ask"||d.t==="guess")&&s.phase==="ask"&&s.players.length>1&&asker()&&pid===asker().id){
+    const cfg=roomCfg(s);
+    if(d.t==="ask"&&isRoundQExhausted(s))return;
+    if(d.t==="guess"&&(s.guesses?.[pid]||0)>=cfg.guesses)return;
+    const t=typeof d.x==="string"?d.x.trim().slice(0,120):"";if(!t)return;
+    if(s.turnAt){
+      const ms=Math.max(100,Date.now()-s.turnAt);
+      if(!s.fastest||ms<s.fastest.ms)s.fastest={by:pid,ms};
+    }
+    delete s.note;s.aiErr="";
+    const pend={by:pid,t,k:d.t==="ask"?"q":"g"};
+    if(s.holder==="__AI__"){
+      s.phase="ai_busy";s.pend=pend;
+      cast();render();
+      if(isHost)hostAiTurn(pend);
+      return;
+    }
+    s.phase="ans";s.pend=pend;
+  }
+  else if(d.t==="skip"&&s.phase==="ask"&&s.players.length>1&&asker()&&(pid===asker().id||pid===s.host)){
+    const a=asker();s.note=a.name+" süresini kaçırdı, sıra geçti.";s.turn++;s.turnAt=Date.now();
+  }
+  else if(d.t==="ans"&&s.phase==="ans"&&pid===s.holder&&s.pend&&s.players.some(p=>p.id===s.pend.by)){
+    const p=s.pend;
+    const validAnswer=p.k==="g"?(d.v==="d"||d.v==="y"):(typeof d.v==="string"&&d.v.trim().length>0&&d.v.length<=60);
+    if(!validAnswer)return;
+    if(p.k!=="g")d.v=d.v.trim();
+    finishOnlineAnswer(s,p,d.v,"",d.name);
+  }else return;
+  cast();render();
+}
+const logHtml=()=>S.log.length?`<div class="log">${S.log.map(l=>l.k==="h"?`<div><b>${l.by==="__AI__"?"AI İpucu":`İpucu (${nm(l.by)})`}:</b> ${esc(l.a)}</div>`:`<div><b>${nm(l.by)}:</b> ${esc(l.t)}${l.k==="g"?" (tahmin)":""} → <b>${l.k==="g"?(l.a==="d"?"Doğru":"Yanlış"):esc(l.a)}</b>${l.temp?` <span class="mut">(${esc(l.temp)})</span>`:""}</div>`).join("")}</div>`:"";
+function teamBarHtml(){
+  if(!roomCfg(S).teams)return "";
+  const ts=S.teamScores||{red:0,blue:0};
+  return `<div class="team-bar"><div class="team-pill t-red"><span>Kırmızı Takım</span><b>${Number(ts.red)||0}</b></div><div class="team-pill t-blue"><span>Mavi Takım</span><b>${Number(ts.blue)||0}</b></div></div>`;
+}
+function lobbyPlayersHtml(sorted=false){
+  const cfg=roomCfg(S);
+  const list=sorted?[...S.players].sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)):S.players;
+  const rows=list.map(p=>{
+    const isH=p.id===S.host;
+    const tBadge=cfg.teams?`<span class="p-badge ${p.team==="red"?"red":"blue"}">${teamName(p.team)}</span>`:"";
+    const rBadge=S.phase==="lobby"?(isH||p.ready?`<span class="p-badge ok">Hazır</span>`:`<span class="p-badge">Bekleniyor</span>`):"";
+    const kickBtn=isHost&&!isH?`<button class="p-kick" data-a="kick" data-v="${esc(p.id)}">Çıkar</button>`:"";
+    const scoreTxt=S.phase==="lobby"?"":`<b>${Number(p.score)||0}</b>`;
+    return `<div class="p-row"><span class="p-name"><span>${esc(p.name)}</span>${isH?`<span class="p-badge">Sahip</span>`:""}${tBadge}</span><span class="p-acts">${rBadge}${scoreTxt}${kickBtn}</span></div>`;
+  }).join("");
+  const specs=(S.spectators||[]).map(p=>{
+    const kickBtn=isHost?`<button class="p-kick" data-a="kick" data-v="${esc(p.id)}">Çıkar</button>`:"";
+    return `<div class="p-row"><span class="p-name"><span class="mut">${esc(p.name)}</span><span class="p-badge blue">İzleyici</span></span><span class="p-acts">${kickBtn}</span></div>`;
+  }).join("");
+  return `<div style="margin:10px 0">${rows}${specs}</div>`;
+}
+function lobbyCfgHtml(){
+  const cfg=roomCfg(S);
+  const modeLbl=cfg.mode==="ai"?"AI Hakem":"Klasik";
+  const teamLbl=cfg.teams?"2 Takım":"Bireysel";
+  const catLbl=esc(CATS[S.cat]||CATS.x);
+  const timerLbl=cfg.timer?`${cfg.timer} sn`:"Kapalı";
+  const capLbl=cfg.cap?`${cfg.cap} soru`:"Birisi bilene kadar";
+  const guessLbl=`${cfg.guesses} hak`;
+  if(!isHost){
+    return `<div class="lobby-cfg"><div class="lobby-cfg-hd">Lobi Ayarları</div><div class="pl"><span class="mut">Oyun Modu</span><b>${modeLbl}</b></div><div class="pl"><span class="mut">Takımlar</span><b>${teamLbl}</b></div><div class="pl"><span class="mut">Kategori</span><b>${catLbl}</b></div><div class="pl"><span class="mut">Sayaç</span><b>${timerLbl}</b></div><div class="pl"><span class="mut">Tur (Soru) Sayısı</span><b>${capLbl}</b></div><div class="pl"><span class="mut">Tahmin Sayısı</span><b>${guessLbl}</b></div></div>`;
+  }
+  const mBtns=`<button class="opt-btn ${cfg.mode==="classic"?"sel":""}" data-a="lobbycfg" data-k="mode" data-v="classic">Klasik</button><button class="opt-btn ${cfg.mode==="ai"?"sel":""}" data-a="lobbycfg" data-k="mode" data-v="ai">AI Hakem</button>`;
+  const tmBtns=`<button class="opt-btn ${!cfg.teams?"sel":""}" data-a="lobbycfg" data-k="teams" data-v="0">Bireysel</button><button class="opt-btn ${cfg.teams?"sel":""}" data-a="lobbycfg" data-k="teams" data-v="1">2 Takım</button>`;
+  const catBtns=Object.entries(CATS).map(([k,v])=>`<button class="opt-btn ${k==="x"?"opt-wide":"opt-cat"} ${S.cat===k?"sel":""}" data-a="lobbycfg" data-k="cat" data-v="${k}">${v}</button>`).join("");
+  const tBtns=LOBBY_TIMERS.map(v=>`<button class="opt-btn ${cfg.timer===v?"sel":""}" data-a="lobbycfg" data-k="timer" data-v="${v}">${v?`${v} sn`:"Kapalı"}</button>`).join("");
+  const cBtns=LOBBY_CAPS.map(v=>`<button class="opt-btn ${v===0?"opt-wide":""} ${cfg.cap===v?"sel":""}" data-a="lobbycfg" data-k="cap" data-v="${v}">${v?v:"Birisi bilene kadar"}</button>`).join("");
+  const gBtns=LOBBY_GUESSES.map(v=>`<button class="opt-btn ${cfg.guesses===v?"sel":""}" data-a="lobbycfg" data-k="guesses" data-v="${v}">${v}</button>`).join("");
+  return `<div class="lobby-cfg"><div class="lobby-cfg-hd">Lobi Ayarları</div><div class="cfg-group"><div class="cfg-lbl"><span>Oyun Modu</span><b>${modeLbl}</b></div><div class="opt-row">${mBtns}</div></div><div class="cfg-group"><div class="cfg-lbl"><span>Takımlar</span><b>${teamLbl}</b></div><div class="opt-row">${tmBtns}</div></div><div class="cfg-group"><div class="cfg-lbl"><span>Kategori</span><b>${catLbl}</b></div><div class="opt-row">${catBtns}</div></div><div class="cfg-group"><div class="cfg-lbl"><span>Sayaç</span><b>${timerLbl}</b></div><div class="opt-row">${tBtns}</div></div><div class="cfg-group"><div class="cfg-lbl"><span>Tur (Soru) Sayısı</span><b>${capLbl}</b></div><div class="opt-row">${cBtns}</div></div><div class="cfg-group"><div class="cfg-lbl"><span>Tahmin Sayısı</span><b>${guessLbl}</b></div><div class="opt-row">${gBtns}</div></div></div>`;
+}
+function onlineView(){
+  const catLabel=esc(CATS[S.cat]||CATS.x);
+  const roundNum=Math.max(0,Number(S.round)||0);
+  const codeStr=String(S.code||"");
+  const cfg=roomCfg(S);
+  const isAiMod=cfg.mode==="ai";
+  const isSpec=!S.players.some(p=>p.id===myId)&&(S.spectators||[]).some(p=>p.id===myId);
+  const specBanner=isSpec?`<div class="spec-banner">İzleyici Modu · Sonraki raundda otomatik olarak oyuna katılacaksın.</div>`:"";
+  const hd=`<div class="mut">Oda <b>${esc(displayCode(codeStr))}</b> · ${catLabel}${isAiMod?" · AI Hakem":""} · <b>${roundNum}. Raund</b> · Sahip: <b>${nm(S.host)}</b></div>`;
+  const leave=`<button class="link" data-a="leave">Odadan çık</button><button class="link" data-a="backmenu">Ana menüye dön (odada kal)</button>`;
+  const me=myId===S.holder;
+  if(S.phase==="lobby"){
+    const meObj=S.players.find(p=>p.id===myId);
+    const readyCount=S.players.filter(p=>p.id===S.host||p.ready).length;
+    const rc=S.players.filter(p=>p.team==="red").length,bc=S.players.filter(p=>p.team==="blue").length;
+    const teamsBlocked=cfg.teams&&(rc<1||bc<1);
+    const teamSwapBtn=cfg.teams&&meObj?`<button data-a="teamset">Takımını Değiştir (${teamName(meObj.team)})</button>`:"";
+    const readyBtn=!isHost&&meObj?`<button class="${meObj.ready?"yes":"pri"}" data-a="ready">${meObj.ready?"Hazırsın (İptal Et)":"Hazırım"}</button>`:"";
+    const startDisabled=S.players.length<2||teamsBlocked;
+    const modeDesc=isAiMod?"Yapay zekâ gizli ismi tutar; tüm oyuncular sırayla sorup ilk bilen olmaya çalışır.":"İlk raundda sıradaki oyuncu ismi seçer; her raund seçim sırası değişir.";
+    return `<div class="card"><div class="mut">Oda kodunu arkadaşlarına gönder:</div><div class="code" style="${codeStr.length>6?"font-size:18px;letter-spacing:1px;word-break:break-all":""}">${esc(displayCode(codeStr))}</div>${lobbyPlayersHtml()}<p class="mut">${S.players.length}/10 oyuncu · ${readyCount}/${S.players.length} hazır · ${catLabel}. ${modeDesc}</p>${teamSwapBtn}${lobbyCfgHtml()}${readyBtn}${isHost?`${teamsBlocked?`<p class="mut">Takımlı mod için her iki takımda en az 1 oyuncu olmalı.</p>`:""}<button class="pri" data-a="start" ${startDisabled?"disabled":""}>Oyunu başlat</button>`:`<p class="mut">Kurucunun başlatması bekleniyor…</p>`}<button class="link" data-a="leave">Lobiden geri çık</button><button class="link" data-a="backmenu">Ana menüye dön (odada kal)</button></div>`;
+  }
+  if(S.phase==="final"){
+    const ps=[...S.players].sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
+    const ts=S.teamScores||{red:0,blue:0};
+    const teamWinnerText=cfg.teams?(ts.red===ts.blue?"Takımlar berabere kaldı.":`Kazanan Takım: ${ts.red>ts.blue?"Kırmızı Takım":"Mavi Takım"}`):"";
+    return `<div class="card">${specBanner}<div class="big">${S.finalMessage?"Oyun sona erdi":"Final"}</div>${S.finalMessage?`<p class="mut">${esc(S.finalMessage)}</p>`:""}${teamBarHtml()}${lobbyPlayersHtml(true)}${S.finalMessage?"":`<p><b>${cfg.teams?teamWinnerText:`Kazanan: ${esc(ps[0]?.name||"-")}`}</b></p>`}${leave}</div>`;
+  }
+  const pickNoun=S.cat==="kur"?"karakter":S.cat==="x"?"ünlü veya karakter":"ünlü";
+  const pickPh=randomPickExample(S.cat,`pk|${codeStr}|${roundNum}|${S.cat}`);
+  const myPickLbl=S.cat==="kur"?"Karakterin":S.cat==="x"?"Seçimin":"Ünlün";
+  const revealLbl=S.cat==="kur"?"Aklındaki karakter":S.cat==="x"?"Aklındaki isim":"Aklındaki kişi";
+  if(S.phase==="ai_pick"){
+    return `<div class="card">${specBanner}${hd}${teamBarHtml()}<div class="q">Yapay zekâ gizli ${pickNoun} seçiyor…</div><p class="mut">Hazır olun, az sonra sorular başlıyor.</p>${leave}</div>`;
+  }
+  if(S.phase==="pick"){
+    const curKey=`${roundNum}|${S.holder}`;
+    if(secret&&secretKey!==curKey){secret="";secretKey="";}
+    return me?`<div class="card">${hd}${teamBarHtml()}<div class="q">Bir ${pickNoun} seç</div><p class="mut">Adı yaz, listeden seç. Listede yoksa yazdığın isim de olur. Diğerleri göremez.</p><input id="pk" placeholder="${esc(pickPh)}" autocomplete="off" value="${esc(secret)}"><div id="sg"></div><button class="pri" data-a="pickok" id="pko" ${secret?"":"disabled"}>Bunu seçtim</button>${leave}</div>`:`<div class="card">${specBanner}${hd}${teamBarHtml()}<div class="q">${nm(S.holder)} bir ${pickNoun} seçiyor…</div>${leave}</div>`;
+  }
+  if(S.phase==="ai_busy"){
+    const p=S.pend;
+    return `<div class="card">${specBanner}${hd}${teamBarHtml()}${logHtml()}<div class="q">${p?.k==="h"?"Yapay zekâ ipucu hazırlıyor…":`${nm(p?.by)}: ${esc(p?.t||"")}`}</div><p class="mut">${p?.k==="g"?"Yapay zekâ tahmini kontrol ediyor…":"Yapay zekâ cevaplıyor…"}</p>${leave}</div>`;
+  }
+  if(S.phase==="ask"){
+    const a=asker(),mine=!isSpec&&a&&a.id===myId;
+    const qUsed=roundQCount(S),qEx=isRoundQExhausted(S);
+    const myUsedG=S.guesses?.[myId]||0,myLeftG=Math.max(0,cfg.guesses-myUsedG);
+    const askPh=qEx?"Soru hakkı bitti, tahminini yaz":randomQuestionExample(S.cat,false,`oask|${codeStr}|${roundNum}|${S.log.length}|${S.cat}`);
+    const qStat=cfg.cap>0?`${qUsed}/${cfg.cap} soru`:`${qUsed} soru · Birisi bilene kadar`;
+    const tStat=cfg.timer?` · <b id="tm"></b>`:"";
+    const gStat=!me&&!isSpec?` · Tahmin: <b>${myLeftG}/${cfg.guesses}</b>`:"";
+    const waitTxt=qEx?"tahmin yazıyor…":"soru yazıyor…";
+    const holderHintUi=me&&!isAiMod&&(S.hintsUsed||0)<3?`<div class="ohint-row"><input id="ohint" maxlength="100" autocomplete="off" placeholder="İstersen kısa ipucu ver (${3-(S.hintsUsed||0)} hak)"><button data-a="ohint">İpucu Ver</button></div>`:"";
+    const aiHintBtn=isAiMod&&!isSpec&&(isHost||mine)&&(S.hintsUsed||0)<2?`<button data-a="aihint">AI İpucu İste (${2-(S.hintsUsed||0)}/2)</button>`:"";
+    const myTeam=S.players.find(p=>p.id===myId)?.team;
+    const holderTeam=S.players.find(p=>p.id===S.holder)?.team;
+    const teammateWaiting=cfg.teams&&!isAiMod&&!me&&!isSpec&&myTeam&&myTeam===holderTeam;
+    const body=isSpec?`<div class="q">${a?nm(a.id):"Oyuncu"} ${waitTxt}</div>`
+      :me?`<div class="mut">${myPickLbl}: <b>${esc(secret)}</b></div><div class="q">${a?nm(a.id):"Oyuncu"} ${waitTxt}</div>${holderHintUi}`
+      :teammateWaiting?`<div class="q">Rakip takım (${a?nm(a.id):"Oyuncu"}) ${waitTxt}</div><p class="mut">Bu raundda senin takımın ismi tutuyor.</p>`
+      :mine?`<div class="q">${qEx?"Sıra sende · Tahmin zamanı":"Sıra sende"}</div><input id="qi" maxlength="120" placeholder="${esc(askPh)}"><div class="row">${qEx?`<button class="pri" data-a="guess">Tahmin et (${myLeftG}/${cfg.guesses})</button>`:`<button class="pri" data-a="ask">Soru sor</button><button data-a="guess" ${myLeftG<=0?"disabled":""}>Tahmin et (${myLeftG}/${cfg.guesses})</button>`}</div>${aiHintBtn}`
+      :`<div class="q">${a?nm(a.id):"Oyuncu"} ${waitTxt}</div>${myLeftG<=0?`<p class="mut">Bu raundda tahmin hakkın bitti, diğer oyuncular bekleniyor.</p>`:""}${aiHintBtn}`;
+    const errBlock=S.aiErr?`<div class="err">${esc(S.aiErr)}</div>`:"";
+    const kickBar=isHost&&S.players.length>2?`<details style="margin:8px 0 4px"><summary class="mut" style="cursor:pointer">Oyuncuları yönet (${S.players.length}${(S.spectators||[]).length?` + ${S.spectators.length} izleyici`:""})</summary>${lobbyPlayersHtml()}</details>`:"";
+    return `<div class="card">${specBanner}${hd}${teamBarHtml()}<div class="mut">${qStat}${gStat}${tStat}</div>${S.note?`<p class="mut">${esc(S.note)}</p>`:""}${errBlock}${logHtml()}${body}${kickBar}${leave}</div>`;
+  }
+  if(S.phase==="ans"){
+    const p=S.pend;
+    const body=me?`<div class="mut">${myPickLbl}: <b>${esc(secret)}</b></div><div class="q">${nm(p.by)}: ${esc(p.t)}${p.k==="g"?" (tahmin)":""}</div>${p.k==="g"?`<div class="row"><button class="yes" data-a="oa" data-v="d">Doğru</button><button class="no" data-a="oa" data-v="y">Yanlış</button></div>`:`<div class="row"><button class="yes" data-a="oa" data-v="Evet">Evet</button><button class="no" data-a="oa" data-v="Hayır">Hayır</button></div><button data-a="oa" data-v="Bilmiyorum">Bilmiyorum</button><input id="ta" maxlength="60" placeholder="Ya da kendi cevabını yaz…" autocomplete="off"><button class="pri" data-a="oatext">Yazdığımı gönder</button>`}`
+      :`<div class="q">${nm(p.by)}: ${esc(p.t)}</div><p class="mut">${nm(S.holder)} cevaplıyor…</p>`;
+    return `<div class="card">${specBanner}${hd}${teamBarHtml()}${cfg.timer?`<div class="mut"><b id="tm"></b></div>`:""}${logHtml()}${body}${leave}</div>`;
+  }
+  const res=S.res||{},w=res.winner;
+  const myTeam=S.players.find(p=>p.id===myId)?.team;
+  const iWon=isSpec?true:cfg.teams?!!(res.winTeam&&myTeam&&res.winTeam===myTeam):(myId===S.holder?!w:w===myId);
+  const awardsHtml=(res.awards||[]).length?`<div class="award-row">${res.awards.map(a=>`<span class="award-pill">${esc(a)}</span>`).join("")}</div>`:"";
+  const outcomeTxt=w?`${nm(w)} bildi${cfg.teams&&res.winTeam?` (${teamName(res.winTeam)} Takım +3)`:""}`:(isAiMod?"Kimse bilemedi, Yapay Zekâ kazandı":`Kimse bilemedi, ${cfg.teams&&res.winTeam?`${teamName(res.winTeam)} Takım (+3)`:"tutan kişi"} kazandı`);
+  return `<div class="card ${isSpec?"":iWon?"win":"lose"}">${specBanner}${hd}${teamBarHtml()}<div class="mut">${revealLbl}</div><div class="big">${esc(res.name||"?")}</div>${revealPhoto(res.name)}<p class="${isSpec?"mut":iWon?"res-win":"res-lose"}">${outcomeTxt}</p>${awardsHtml}${lobbyPlayersHtml(true)}${isHost?`<button class="pri" data-a="next">Sonraki oyun</button><button data-a="final">Oyunu bitir</button>`:`<p class="mut">Kurucunun devam etmesi bekleniyor…</p>`}${leave}</div>`;
+}
+let tKey="",tEnd=0,tInt=null,tFired="",tBeep=-1;
+function ansSend(v){const p=S.pend;if(!p)return;const end=willAnsEndRound(S,p,v);send({t:"ans",v,name:end?secret:undefined})}
+function tick(){
+  if(!S||!(S.phase==="ask"||S.phase==="ans"))return;
+  if(!roomCfg(S).timer)return;
+  const left=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
+  const el=$("#tm");if(el)el.textContent=left+" sn";
+  const mine=(S.phase==="ask"&&asker()?.id===myId)||(S.phase==="ans"&&myId===S.holder);
+  if(mine&&left>0&&left<=7&&left!==tBeep){tBeep=left;playSound(left<=3?"tick2":"tick")}
+  if(left>0||tFired===tKey)return;
+  tFired=tKey;
+  if(S.phase==="ask"&&(asker()?.id===myId||isHost))send({t:"skip"});
+  else if(S.phase==="ans"&&myId===S.holder&&S.pend)ansSend(S.pend.k==="g"?"y":"Bilmiyorum");
+}
+function syncTimer(){
+  const tlim=S?roomCfg(S).timer:0;
+  if(!S||!tlim||!(S.phase==="ask"||S.phase==="ans")){if(tInt){clearInterval(tInt);tInt=null}tKey="";return}
+  const key=[S.round,S.phase,S.log.length,S.turn,S.pend?.t||"",tlim].join("|");
+  if(key!==tKey){tKey=key;tEnd=Date.now()+tlim*1000;tFired="";tBeep=-1}
+  if(!tInt)tInt=setInterval(tick,250);
+  tick();
+}
+function showSug(q){
+  const box=$("#sg");if(!box)return;secret="";secretKey="";$("#pko").disabled=true;
+  const n=norm(q.trim());if(n.length<2){box.innerHTML="";return}
+  const m=pool(S.cat).filter(d=>d._n.includes(n)).slice(0,5);
+  box.innerHTML=m.map(d=>`<div class="sg" data-a="pickone" data-n="${esc(d.n)}">${esc(d.n)}</div>`).join("")+`<div class="sg" data-a="pickone" data-n="${esc(q.trim())}">“${esc(q.trim())}” olarak kullan</div>`;
+}
+
+// ===== TEK TELEFONDAN 2 KİŞİLİK MOD (PASS & PLAY) =====
+let pp=null;
+function openLocalMode(){
+  const n1=pp?.names?.[0]||"1. Oyuncu",n2=pp?.names?.[1]||"2. Oyuncu";
+  pp={phase:"setup",names:[n1,n2],scores:[0,0],round:1,holder:0,secret:"",secretInput:"",showSec:false,log:[],pend:null,winner:null,err:""};
+  view="local";render();
+}
+function givePhoneTitle(name){
+  if(name==="1. Oyuncu")return "Telefonu 1. Oyuncuya Ver";
+  if(name==="2. Oyuncu")return "Telefonu 2. Oyuncuya Ver";
+  return `Telefonu ${name} Oyuncusuna Ver`;
+}
+function ppScoreHtml(activeIdx){
+  return `<div class="pp-score"><div class="pp-p ${activeIdx===0?"active":""}"><span>${esc(pp.names[0])}</span><b>${pp.scores[0]}</b></div><div class="pp-p ${activeIdx===1?"active":""}"><span>${esc(pp.names[1])}</span><b>${pp.scores[1]}</b></div></div>`;
+}
+function ppLogHtml(){
+  return pp.log.length?`<div class="log">${pp.log.map(l=>`<div><b>${esc(pp.names[1-pp.holder])}:</b> ${esc(l.t)}${l.k==="g"?" (tahmin)":""} → <b>${l.k==="g"?(l.a==="d"?"Doğru":"Yanlış"):esc(l.a)}</b></div>`).join("")}</div>`:"";
+}
+function ppPickConfirm(){
+  const val=($("#ppsec")?.value||"").trim().slice(0,60);
+  if(!val){pp.err="Önce gizli bir ünlü veya karakter yaz.";render();return;}
+  pp.secret=val;pp.secretInput="";pp.showSec=false;pp.log=[];pp.pend=null;pp.winner=null;pp.err="";
+  pp.phase="handoff_guesser";
+  playSound("switch");render();
+}
+function ppAskOrGuess(kind){
+  const val=($("#ppq")?.value||"").trim().slice(0,120);
+  if(!val){pp.err="Önce bir soru veya tahmin yaz.";render();return;}
+  pp.pend={t:val,k:kind};pp.showSec=false;pp.err="";
+  pp.phase="handoff_holder";
+  playSound("question");render();
+}
+function ppSubmitAnswer(val){
+  const clean=String(val||"").trim().slice(0,60);
+  if(!pp?.pend||!clean)return;
+  const p=pp.pend,guesser=1-pp.holder;
+  pp.log.push({t:p.t,k:p.k,a:clean});
+  pp.pend=null;pp.showSec=false;pp.err="";
+  if(p.k==="g"&&clean==="d"){
+    pp.scores[guesser]++;pp.winner=guesser;pp.phase="round_end";
+    pushHistory({name:pp.secret,won:true,mode:"local",qn:pp.log.length});
+    flashGlow("win");playSound("win");
+  }else if(pp.log.length>=CAP){
+    pp.scores[pp.holder]++;pp.winner=pp.holder;pp.phase="round_end";
+    pushHistory({name:pp.secret,won:false,mode:"local",qn:pp.log.length});
+    flashGlow("lose");playSound("lose");
+  }else{
+    pp.phase="handoff_guesser";
+    playSound(clean==="Evet"?"yes":clean==="Hayır"||clean==="y"?"no":"tap");
+  }
+  render();
+}
+function localView(){
+  if(!pp)pp={phase:"setup",names:["1. Oyuncu","2. Oyuncu"],scores:[0,0],round:1,holder:0,secret:"",secretInput:"",showSec:false,log:[],pend:null,winner:null,err:""};
+  const holderName=esc(pp.names[pp.holder]),guesserIdx=1-pp.holder,guesserName=esc(pp.names[guesserIdx]);
+  const hd=`<div class="mut">Tek Telefondan 2 Kişilik · ${esc(CATS[cat]||CATS.x)} · Tur ${pp.round}</div>`;
+  const quit=`<button class="link" data-a="menu">Ana menüye dön</button>`;
+  if(pp.phase==="setup"){
+    return `<div class="card"><div class="q">Tek Telefondan 2 Kişilik</div><p class="mut" style="margin:0 0 12px">İnternet veya oda kodu gerekmez. Telefonu elden ele vererek sırayla oynayın.</p><label class="mut">1. Oyuncu adı</label><input id="ppn1" maxlength="16" placeholder="1. Oyuncu" value="${esc(pp.names[0])}"><label class="mut">2. Oyuncu adı</label><input id="ppn2" maxlength="16" placeholder="2. Oyuncu" value="${esc(pp.names[1])}">${cs()}<button class="pri" data-a="ppstart">Oyunu Başlat</button><button data-a="menu">Geri</button></div>`;
+  }
+  if(pp.phase==="pick"){
+    const ppPh=randomPickExample(cat,`pp|${pp.round}|${pp.holder}|${cat}`);
+    return `<div class="card">${hd}${ppScoreHtml(pp.holder)}<div class="q">${holderName} gizli ismi yazsın</div><p class="mut">${guesserName} ekrana bakmasın. Yazdığın isim ekranda gizlenir.</p><div class="pp-sec-row"><input id="ppsec" type="${pp.showSec?"text":"password"}" maxlength="60" autocomplete="off" placeholder="${esc(ppPh)}" value="${esc(pp.secretInput||"")}"><button type="button" data-a="pptogglesec">${pp.showSec?"Gizle":"Göster"}</button></div>${pp.err?`<p class="mut res-lose">${esc(pp.err)}</p>`:""}<button class="pri" data-a="pppickok">Gizle ve Devam Et</button>${quit}</div>`;
+  }
+  if(pp.phase==="handoff_guesser"){
+    const info=pp.log.length===0?"Gizli isim kaydedildi. Hazır olduğunda devam et.":"Cevap kaydedildi. Devam etmek için hazır ol.";
+    return `<div class="card"><div class="pp-handoff">${hd}${ppScoreHtml(guesserIdx)}<div class="big">${esc(givePhoneTitle(pp.names[guesserIdx]))}</div><p class="mut">${info}</p><button class="pri" data-a="ppready_ask">Hazırım, Devam Et</button>${quit}</div></div>`;
+  }
+  if(pp.phase==="ask"){
+    const ppAskPh=randomQuestionExample(cat,false,`ppask|${pp.round}|${pp.log.length}|${cat}`);
+    return `<div class="card">${hd}${ppScoreHtml(guesserIdx)}<div class="mut">${pp.log.length}/${CAP} hak kullanıldı</div>${ppLogHtml()}<div class="q">Sıra sende: ${guesserName}</div><input id="ppq" maxlength="120" autocomplete="off" placeholder="${esc(ppAskPh)}">${pp.err?`<p class="mut res-lose">${esc(pp.err)}</p>`:""}<div class="row"><button class="pri" data-a="ppask">Soru Sor</button><button data-a="ppguess">Tahmin Et</button></div>${quit}</div>`;
+  }
+  if(pp.phase==="handoff_holder"){
+    return `<div class="card"><div class="pp-handoff">${hd}${ppScoreHtml(pp.holder)}<div class="big">${esc(givePhoneTitle(pp.names[pp.holder]))}</div><p class="mut">${guesserName}: “${esc(pp.pend?.t||"")}”${pp.pend?.k==="g"?" (tahmin)":""}</p><button class="pri" data-a="ppready_ans">Cevaplamak İçin Hazırım</button>${quit}</div></div>`;
+  }
+  if(pp.phase==="ans"){
+    const p=pp.pend;
+    const controls=p.k==="g"
+      ?`<div class="row"><button class="yes" data-a="ppans" data-v="d">Doğru Bildi</button><button class="no" data-a="ppans" data-v="y">Yanlış</button></div>`
+      :`<div class="row"><button class="yes" data-a="ppans" data-v="Evet">Evet</button><button class="no" data-a="ppans" data-v="Hayır">Hayır</button></div><div class="row"><button data-a="ppans" data-v="Kısmen">Kısmen</button><button data-a="ppans" data-v="Bilmiyorum">Bilmiyorum</button></div><input id="ppta" maxlength="60" autocomplete="off" placeholder="Ya da kendi kısa cevabını yaz…"><button class="pri" data-a="ppanstext">Cevabı Gönder</button>`;
+    return `<div class="card">${hd}${ppScoreHtml(pp.holder)}<div class="mut">Gizli isim: <b>${pp.showSec?esc(pp.secret):"Gizli"}</b> <button class="link" style="margin:0 0 0 6px;padding:0" data-a="pptogglesec">${pp.showSec?"Gizle":"Göster"}</button></div>${ppLogHtml()}<div class="q">${guesserName}: ${esc(p.t)}${p.k==="g"?" (tahmin)":""}</div>${controls}${quit}</div>`;
+  }
+  if(pp.phase==="round_end"){
+    const guesserWon=pp.winner===guesserIdx;
+    return `<div class="card ${guesserWon?"win":"lose"}">${hd}${ppScoreHtml(pp.winner)}<div class="mut">Gizli isim</div><div class="big">${esc(pp.secret)}</div>${revealPhoto(pp.secret)}<p class="${guesserWon?"res-win":"res-lose"}">${guesserWon?`${guesserName} doğru bildi ve +1 puan kazandı.`:`Haklar doldu, ${holderName} +1 puan kazandı.`}</p><button class="pri" data-a="ppnext">Sonraki Tur (Roller Değişir)</button><button data-a="ppfinish">Oyunu Bitir</button></div>`;
+  }
+  const s0=pp.scores[0],s1=pp.scores[1];
+  const resText=s0===s1?"Maç berabere bitti.":`Kazanan: ${esc(s0>s1?pp.names[0]:pp.names[1])}`;
+  return `<div class="card"><div class="big">Oyun Bitti</div><p class="mut">${pp.round} tur oynandı</p>${ppScoreHtml(s0>s1?0:s1>s0?1:-1)}<p class="q" style="margin:8px 0 16px">${resText}</p><button class="pri" data-a="local">Yeni Maç</button><button data-a="menu">Ana menü</button></div>`;
+}
+
+// ===== EKRAN VE GEÇİŞLER =====
+const MENU_MODES=[
+  {id:"pc",name:"Bilgisayara Karşı",desc:"Yapay zekâya karşı tek kişilik veya Hayatta Kalma oyna."},
+  {id:"online",name:"Online",desc:"Oda koduyla 10 kişiye kadar arkadaşlarınla oyna."},
+  {id:"local",name:"Tek Telefondan 2 Kişilik",desc:"İnternetsiz, telefonu elden ele vererek oyna."}
+];
+let menuTab="game",menuMode="pc",glowJustOpened=false,lastScreenKey="",tabHeightTimer=null,pageAnimTimer=null;
+try{const sm=localStorage.getItem("kimMenuMode");if(MENU_MODES.some(m=>m.id===sm))menuMode=sm;}catch(e){}
+
+function menuModeCtaHtml(id){
+  if(id==="pc")return `<button class="pri" data-a="solo">Bilgisayara Karşı Oyna</button>`;
+  if(id==="online")return `<div class="row"><button class="pri" data-a="mk">Oda Kur</button><button data-a="jn">Odaya Katıl</button></div>`;
+  return `<button class="pri" data-a="local">2 Kişilik Başlat</button>`;
+}
+function menuModeBoxHtml(){
+  const m=MENU_MODES.find(x=>x.id===menuMode)||MENU_MODES[0];
+  const dots=MENU_MODES.map(x=>`<span class="mode-dot ${x.id===m.id?"active":""}" data-mode="${x.id}"></span>`).join("");
+  return `<button class="mode-switch" data-a="cyclemode" aria-label="Oyun modunu değiştir"><span class="mode-meta"><span class="mode-kicker">Oyun Modu</span><span class="mode-title">${m.name}</span></span><span class="mode-right"><span class="mode-dots">${dots}</span><span class="mode-hint">Değiştir ›</span></span></button><div class="mode-cta"><div class="mode-desc">${m.desc}</div>${menuModeCtaHtml(m.id)}</div>`;
+}
+function cycleMenuMode(){
+  const idx=MENU_MODES.findIndex(x=>x.id===menuMode);
+  const next=MENU_MODES[(idx+1)%MENU_MODES.length];
+  menuMode=next.id;
+  try{localStorage.setItem("kimMenuMode",menuMode)}catch(e){}
+  playSound("switch");
+  const box=$(".mode-box");
+  if(!box){render();return;}
+  const titleEl=box.querySelector(".mode-title");
+  const ctaEl=box.querySelector(".mode-cta");
+  if(!titleEl||!ctaEl){render();return;}
+  box.querySelectorAll(".mode-dot").forEach(d=>d.classList.toggle("active",d.dataset.mode===next.id));
+  titleEl.textContent=next.name;
+  ctaEl.innerHTML=`<div class="mode-desc">${next.desc}</div>${menuModeCtaHtml(next.id)}`;
+  for(const el of [titleEl,ctaEl]){
+    el.classList.remove("mode-anim");
+    void el.offsetWidth;
+    el.classList.add("mode-anim");
+  }
+}
+function switchMenuTab(nextTab){
+  if(nextTab===menuTab||view!=="menu")return;
+  const bar=$(".tab-bar"),track=$(".tab-track"),vp=$(".tab-viewport");
+  menuTab=nextTab;
+  playSound("switch");
+  if(!bar||!track||!vp){render();return;}
+  const pe=app.querySelector(".page-enter");
+  if(pe)pe.classList.remove("page-enter");
+  const fromPane=vp.querySelector(".tab-pane.active");
+  const toPane=vp.querySelector(`.tab-pane[data-pane="${nextTab}"]`);
+  if(!toPane){render();return;}
+  if(tabHeightTimer){clearTimeout(tabHeightTimer);tabHeightTimer=null;}
+  const startH=vp.offsetHeight||(fromPane?fromPane.offsetHeight:0);
+  vp.style.height=startH+"px";
+  toPane.classList.remove("collapsed");
+  const endH=toPane.offsetHeight;
+  void vp.offsetHeight;
+  bar.dataset.tab=nextTab;
+  track.dataset.tab=nextTab;
+  bar.querySelectorAll(".tab-btn").forEach(btn=>{
+    const on=btn.dataset.v===nextTab;
+    btn.classList.toggle("active",on);
+    btn.setAttribute("aria-selected",on?"true":"false");
+  });
+  vp.querySelectorAll(".tab-pane").forEach(p=>{
+    const on=p.dataset.pane===nextTab;
+    p.classList.toggle("active",on);
+    p.setAttribute("aria-hidden",on?"false":"true");
+  });
+  vp.style.height=endH+"px";
+  tabHeightTimer=setTimeout(()=>{
+    const curVp=$(".tab-viewport");
+    if(curVp){
+      curVp.querySelectorAll(".tab-pane").forEach(p=>{
+        if(p.dataset.pane!==menuTab)p.classList.add("collapsed");
+      });
+      curVp.style.height="";
+    }
+    tabHeightTimer=null;
+  },470);
+}
+function menuView(){
+  const glowBar=glowMenuOpen?`<div class="glow-picker${glowJustOpened?" glow-enter":""}">${Object.entries(GLOWS).map(([k,g])=>`<button class="glow-opt ${glow===k?"sel":""}" data-a="setG" data-v="${k}"><span class="glow-dot" style="background:rgb(${g.rgb});box-shadow:0 0 10px rgba(${g.rgb},.45)"></span><span>${g.name}</span></button>`).join("")}</div>`:"";
+  const isGame=menuTab==="game";
+  const gamePane=`<div class="tab-pane ${isGame?"active":"collapsed"}" data-pane="game" aria-hidden="${isGame?"false":"true"}"><div class="card"><button class="pri" data-a="daily">Günün Ünlüsü${dailyDoneToday()?" (Oynandı)":""}</button>${cs()}<div class="mode-box">${menuModeBoxHtml()}</div></div></div>`;
+  const glowCtrl=`<div class="glow-ctrl"><div class="glow-ctrl-top"><span>Işık seviyesi</span><b id="glval">%${glowLevel}</b></div><input id="glrange" class="gl-range" type="range" min="0" max="100" step="1" value="${glowLevel}" style="--p:${glowLevel}%" aria-label="Parıltı ışık seviyesi"></div>`;
+  const pwaBtn=deferredInstallPrompt?`<button class="pri" data-a="installpwa">Uygulamayı Cihaza Kur</button>`:"";
+  const settingsPane=`<div class="tab-pane ${!isGame?"active":"collapsed"}" data-pane="settings" aria-hidden="${!isGame?"false":"true"}"><div class="card stack"><div class="stat-sec" style="margin:0 0 2px">Görünüm & Erişilebilirlik</div><div class="theme-row"><button data-a="theme">Tema: ${THEMES[theme]}</button><button class="more-btn ${glowMenuOpen?"sel":""}" data-a="glowtoggle" aria-label="Parıltı rengi seç" title="Parıltı rengi">⋯</button></div>${glowBar}${glowCtrl}<div class="row" style="margin:0"><button class="${fontSize==="lg"?"sel":""}" data-a="fstoggle">Yazı: ${fontSize==="lg"?"Büyük":"Normal"}</button><button class="${reduceMotion?"sel":""}" data-a="rmtoggle">Sade Mod: ${reduceMotion?"Açık":"Kapalı"}</button></div><div class="stat-sec" style="margin:6px 0 2px">Ses & Oyun</div><div class="row" style="margin:0"><button data-a="soundtoggle">Ses: ${soundOn?"Açık":"Kapalı"}</button><button class="${hapticOn?"sel":""}" data-a="haptictoggle">Titreşim: ${hapticOn?"Açık":"Kapalı"}</button></div><button class="${roleplayOn?"sel":""}" data-a="roleplaytoggle">Rol Yapma Modu (Karakterine Bürünen AI): ${roleplayOn?"Açık":"Kapalı"}</button><button class="${soloTimerOn?"sel":""}" data-a="solotimertoggle">${soloTimerOn?"Offline sayaç (20 sn): Açık":"Offline sayaç: Kapalı"}</button><div class="stat-sec" style="margin:6px 0 2px">Profil & Uygulama</div><button data-a="stats">Profil & İstatistikler</button>${pwaBtn}</div></div>`;
+  return `<p class="sub">Aklından bir ünlü veya kurgusal karakter tut. Bilgisayar soru sorup bulsun, ya da arkadaşlarınla oyna.</p>${S?`<button class="pri" data-a="resume">Online oyuna dön</button>`:""}${msg?`<p class="mut">${esc(msg)}</p>`:""}<div class="tab-bar" role="tablist" data-tab="${menuTab}"><span class="tab-ind"></span><button class="tab-btn ${isGame?"active":""}" role="tab" aria-selected="${isGame?"true":"false"}" data-a="menutab" data-v="game">Oyun</button><button class="tab-btn ${!isGame?"active":""}" role="tab" aria-selected="${!isGame?"true":"false"}" data-a="menutab" data-v="settings">Ayarlar</button></div><div class="tab-viewport"><div class="tab-track" data-tab="${menuTab}">${gamePane}${settingsPane}</div></div>`;
+}
+function currentScreenKey(){
+  if(view==="menu")return "menu";
+  if(view==="solo")return `solo:${soloMode}:${surv?.round||0}:${sg?.res?(sg.survOver?"over":"res"):sg?.picking?"pick":"play"}`;
+  if(view==="online"){
+    const op=(S?.phase==="ask"||S?.phase==="ans"||S?.phase==="ai_busy")?"play":(S?.phase||"none");
+    return `online:${S?.round||0}:${op}`;
+  }
+  if(view==="local")return `local:${pp?.round||0}:${pp?.phase||"setup"}`;
+  return view;
+}
+function render(){
+  checkOnlineRoundStat();
+  let h="";
+  if(view==="menu")h=menuView();
+  else if(view==="stats")h=statsView();
+  else if(view==="local")h=localView();
+  else if(view==="soloSetup")h=`<div class="card"><div class="q">Bilgisayar modu</div><button class="pri" data-a="solomode" data-v="guess">Bilgisayar benim aklımdakini bulsun</button><button class="pri" data-a="solomode" data-v="think">Bilgisayar birini tutsun, ben bulayım</button><button class="pri" data-a="solomode" data-v="survival">Hayatta Kalma (Survival · 3 Can)</button><div class="q" style="margin-top:18px">Zorluk seç</div>${Object.entries(LEVELS).map(([k,v])=>`<button class="${difficulty===k?"sel":""}" data-a="level" data-v="${k}">${v.name} · ${v.cap} soru / ${v.wrong} yanlış tahmin${v.hints>0?` / ${v.hints} ipucu`:""}${v.name==="Kolay"?" · çok tanınan isimler":v.name==="Orta"?" · bilinen isimler":v.name==="Zor"?" · daha az bilinen isimler":" · nadir/az bilinen isimler"}</button>`).join("")}<div class="stack" style="margin-top:10px"><button class="${roleplayOn?"sel":""}" data-a="roleplaytoggle">Rol Yapma Modu (Karakterine Bürünen AI): ${roleplayOn?"Açık":"Kapalı"}</button><button class="${soloTimerOn?"sel":""}" data-a="solotimertoggle">${soloTimerOn?"Offline sayaç (20 sn): Açık":"Offline sayaç: Kapalı"}</button><button data-a="menu">Geri</button></div></div>`;
+  else if(view==="solo")h=soloView();
+  else if(view==="make"||view==="join")h=`<div class="card"><div class="q">${view==="make"?"Oda kur":"Odaya katıl"}</div><input id="nm" placeholder="Adın" maxlength="16" value="${esc(myName)}">${view==="join"?`<input id="cd" placeholder="Oda kodu / yeni oda sahibi kodu" maxlength="40" value="${esc(codeIn)}">`:cs()}${msg?`<p class="mut">${esc(msg)}</p>`:""}<button class="pri" data-a="${view==="make"?"mk2":"jn2"}" style="margin-top:10px">Devam</button><button data-a="menu">Geri</button></div>`;
+  else if(view==="online")h=onlineView();
+  const nextKey=currentScreenKey();
+  const isNewScreen=nextKey!==lastScreenKey;
+  lastScreenKey=nextKey;
+  if(tabHeightTimer){clearTimeout(tabHeightTimer);tabHeightTimer=null;}
+  if(pageAnimTimer){clearTimeout(pageAnimTimer);pageAnimTimer=null;}
+  const k=document.activeElement?.id,v=document.activeElement?.value;
+  app.innerHTML=isNewScreen?`<div class="page-enter">${h}</div>`:h;
+  if(isNewScreen){
+    if(window.scrollY>24)window.scrollTo({top:0,behavior:"smooth"});
+    const wrap=app.firstElementChild;
+    pageAnimTimer=setTimeout(()=>{
+      if(wrap&&wrap.classList.contains("page-enter"))wrap.classList.remove("page-enter");
+      pageAnimTimer=null;
+    },620);
+  }
+  loadRevealPhoto();
+  if(k&&$("#"+k)){$("#"+k).value=v;$("#"+k).focus()}
+  const pk=$("#pk");if(pk)pk.oninput=()=>showSug(pk.value);
+  syncTimer();
+  syncSoloTimer();
+}
+app.onkeydown=e=>{
+  if(e.key!=="Enter")return;
+  const id=e.target?.id;
+  if(id==="askq"){e.preventDefault();thinkAsk();}
+  else if(id==="guessq"){e.preventDefault();thinkGuess();}
+  else if(id==="ppsec"){e.preventDefault();ppPickConfirm();}
+  else if(id==="ppq"){e.preventDefault();ppAskOrGuess("q");}
+  else if(id==="ppta"){e.preventDefault();const x=$("#ppta").value.trim();if(x)ppSubmitAnswer(x);}
+  else if(id==="ppn1"||id==="ppn2"){
+    e.preventDefault();
+    if(pp&&pp.phase==="setup"){
+      pp.names=[($("#ppn1")?.value||"").trim().slice(0,16)||"1. Oyuncu",($("#ppn2")?.value||"").trim().slice(0,16)||"2. Oyuncu"];
+      pp.scores=[0,0];pp.round=1;pp.holder=0;pp.secret="";pp.secretInput="";pp.showSec=false;pp.log=[];pp.pend=null;pp.winner=null;pp.err="";pp.phase="pick";
+      playSound("start");render();
+    }
+  }
+  else if(id==="qi"){e.preventDefault();const x=$("#qi").value.trim();if(x){playSound("question");send({t:isRoundQExhausted(S)?"guess":"ask",x});}}
+  else if(id==="ohint"){e.preventDefault();const x=$("#ohint").value.trim();if(x){playSound("hint");send({t:"ohint",x});}}
+  else if(id==="ta"){e.preventDefault();const x=$("#ta").value.trim();if(x){playSound("tap");ansSend(x);}}
+  else if(id==="nm"||id==="cd"){
+    e.preventDefault();
+    myName=$("#nm")?.value||myName;codeIn=$("#cd")?.value||codeIn;
+    if(view==="make")openRoom(true);
+    else if(view==="join"){if(codeIn.trim().length<3){msg="Kodu yaz.";render()}else openRoom(false);}
+  }
+};
+app.oninput=e=>{
+  if(e.target?.id==="glrange")setGL(Number(e.target.value),true);
+};
+app.onclick=e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v;msg="";
+  if(a==="soundtoggle"){toggleSound();return;}
+  if(a==="haptictoggle"){toggleHaptic();return;}
+  const silentOwn=["menutab","cyclemode","jokerletter","jokerera","pppickok","ppask","ppguess","ppans","ppanstext","thinkask","thinkguess","thinkphoto","survskip","ask","guess","oatext","ohint"];
+  if(!silentOwn.includes(a)){
+    if(a==="sa"||a==="oa")playSound(v==="Evet"||v==="d"?"yes":v==="Hayır"||v==="y"?"no":"tap");
+    else if(a==="theme"||a==="setG"||a==="glowtoggle"||a==="fstoggle"||a==="rmtoggle"||a==="cat"||a==="level"||a==="lobbycfg"||a==="teamset"||a==="ready"||a==="solotimertoggle"||a==="roleplaytoggle"||a==="pptogglesec")playSound("switch");
+    else if(a==="solomode"||a==="daily"||a==="snext"||a==="start"||a==="next"||a==="survnext"||a==="survrestart"||a==="ppstart"||a==="ppnext")playSound("start");
+    else if(a==="menu"||a==="backmenu"||a==="leave")playSound("back");
+    else playSound("tap");
+  }
+  if(view==="make"||view==="join"){myName=$("#nm")?.value||myName;codeIn=$("#cd")?.value||codeIn}
+  if(view==="local"&&pp){
+    if(pp.phase==="setup"){pp.names=[($("#ppn1")?.value||"").trim().slice(0,16)||"1. Oyuncu",($("#ppn2")?.value||"").trim().slice(0,16)||"2. Oyuncu"];}
+    else if(pp.phase==="pick"&&$("#ppsec")){pp.secretInput=$("#ppsec").value;}
+  }
+  switch(a){
+    case"menutab":switchMenuTab(v);break;
+    case"cyclemode":cycleMenuMode();break;
+    case"cat":cat=v;render();break;
+    case"theme":toggleTheme();render();break;
+    case"glowtoggle":glowMenuOpen=!glowMenuOpen;glowJustOpened=glowMenuOpen;render();glowJustOpened=false;break;
+    case"setG":setG(v);render();break;
+    case"fstoggle":toggleFontSize();break;
+    case"rmtoggle":toggleReduceMotion();break;
+    case"installpwa":installPwa();break;
+    case"stats":statsConfirmReset=false;glowMenuOpen=false;view="stats";render();break;
+    case"resetstats":if(!statsConfirmReset){statsConfirmReset=true;render();}else{saveStats(defaultStats());clearHistory();statsConfirmReset=false;render();}break;
+    case"menu":soloEpoch++;statsConfirmReset=false;if(!S)reset();view="menu";render();break;
+    case"backmenu":view="menu";render();break;
+    case"resume":view="online";render();break;
+    case"solo":view="soloSetup";render();break;
+    case"level":difficulty=v;render();break;
+    case"solomode":view="solo";soloNew(v);break;
+    case"daily":startDaily();break;
+    case"sharedaily":shareDaily();break;
+    case"solotimertoggle":toggleSoloTimer();break;
+    case"roleplaytoggle":toggleRoleplay();break;
+    case"thinkask":thinkAsk();break;
+    case"thinkhint":thinkHint();break;
+    case"thinkphoto":thinkPhotoHint();break;
+    case"jokerletter":thinkJokerLetter();break;
+    case"jokerera":thinkJokerEra();break;
+    case"retryquestion":if(sg?.pendingQuestion){const pending=sg.pendingQuestion;sg.askError="";render();const q=$("#askq");if(q){q.value=pending;q.focus();q.select();}}break;
+    case"thinkguess":thinkGuess();break;
+    case"snext":soloRound();break;
+    case"survskip":if(soloMode==="survival"&&sg?.secret&&!sg.res&&!sg.aiBusy)soloEnd(`Pas geçildi. Aklımdaki isim ${sg.secret.n}.`,false);break;
+    case"survnext":if(surv){surv.round++;soloRound();}break;
+    case"survrestart":soloNew("survival");break;
+    case"airetry":aiGuessNext();break;
+    case"sa":soloAns(v);break;
+    case"local":glowMenuOpen=false;openLocalMode();break;
+    case"ppstart":if(pp){pp.scores=[0,0];pp.round=1;pp.holder=0;pp.secret="";pp.secretInput="";pp.showSec=false;pp.log=[];pp.pend=null;pp.winner=null;pp.err="";pp.phase="pick";render();}break;
+    case"pptogglesec":if(pp){pp.showSec=!pp.showSec;render();}break;
+    case"pppickok":ppPickConfirm();break;
+    case"ppready_ask":if(pp){pp.err="";pp.phase="ask";render();}break;
+    case"ppask":ppAskOrGuess("q");break;
+    case"ppguess":ppAskOrGuess("g");break;
+    case"ppready_ans":if(pp){pp.showSec=false;pp.phase="ans";render();}break;
+    case"ppans":ppSubmitAnswer(v);break;
+    case"ppanstext":{const x=($("#ppta")?.value||"").trim();if(x)ppSubmitAnswer(x);break}
+    case"ppnext":if(pp){pp.holder=1-pp.holder;pp.round++;pp.secret="";pp.secretInput="";pp.showSec=false;pp.log=[];pp.pend=null;pp.winner=null;pp.err="";pp.phase="pick";render();}break;
+    case"ppfinish":if(pp){pp.phase="final";render();}break;
+    case"mk":if(S)reset();view="make";render();break;
+    case"jn":if(S)reset();view="join";render();break;
+    case"mk2":openRoom(true);break;
+    case"jn2":if(codeIn.trim().length<3){msg="Kodu yaz.";render()}else openRoom(false);break;
+    case"leave":reset();view="menu";render();break;
+    case"lobbycfg":send({t:"cfg",k:b.dataset.k,v:v});break;
+    case"ready":send({t:"ready"});break;
+    case"teamset":send({t:"team"});break;
+    case"kick":send({t:"kick",pid:v});break;
+    case"ohint":{const x=($("#ohint")?.value||"").trim();if(x){playSound("hint");send({t:"ohint",x});}break}
+    case"aihint":send({t:"aihint"});break;
+    case"start":send({t:"start"});break;
+    case"next":send({t:"next"});break;
+    case"final":send({t:"final"});break;
+    case"pickone":secret=b.dataset.n;secretKey=S?`${Math.max(0,Number(S.round)||0)}|${S.holder}`:"";$("#pk").value=secret;$("#sg").innerHTML="";$("#pko").disabled=false;break;
+    case"pickok":if(secret)send({t:"pick"});break;
+    case"ask":case"guess":{const x=$("#qi").value.trim();if(x){playSound("question");send({t:a,x});}break}
+    case"oa":ansSend(v);break;
+    case"oatext":{const x=($("#ta")?.value||"").trim();if(x){playSound("tap");ansSend(x);}break}
+  }
+};
+const THEMES={dark:"Koyu Mod",light:"Açık Mod"};
+const GLOWS={kehribar:{name:"Kehribar",rgb:"249,115,22"},ametist:{name:"Ametist",rgb:"168,85,247"},zumrut:{name:"Zümrüt",rgb:"16,185,129"},safir:{name:"Safir",rgb:"59,130,246"},yakut:{name:"Yakut",rgb:"244,63,94"}};
+const PULSE_COLORS={win:["16,185,129","52,211,153"],lose:["239,68,68","220,38,38"],hot:["239,68,68","249,115,22"],warm:["245,158,11","251,191,36"],cold:["56,189,248","96,165,250"]};
+let theme="dark",glow="kehribar",glowLevel=50,glowMenuOpen=false,fontSize="md",reduceMotion=false,pulseTimer=null,deferredInstallPrompt=null;
+function flashGlow(mood){
+  if(glowLevel<=0||reduceMotion)return;
+  const pair=PULSE_COLORS[mood];if(!pair)return;
+  const st=document.documentElement.style;
+  const isLight=theme==="light";
+  const boost=Math.min(1,Math.max(.35,glowLevel/75));
+  st.setProperty("--rg1",pair[0]);
+  st.setProperty("--rg2",pair[1]);
+  st.setProperty("--rga1",((isLight?.54:.42)*boost).toFixed(3));
+  st.setProperty("--rga2",((isLight?.26:.18)*boost).toFixed(3));
+  document.documentElement.dataset.pulse="on";
+  if(pulseTimer)clearTimeout(pulseTimer);
+  pulseTimer=setTimeout(()=>{delete document.documentElement.dataset.pulse;pulseTimer=null;},mood==="win"||mood==="lose"?1750:1250);
+}
+function applyGlowLevel(){
+  const v=Math.max(0,Math.min(100,Math.round(Number(glowLevel)||0)));
+  const isLight=theme==="light";
+  const b1=isLight?.36:.22,b2=isLight?.18:.09;
+  const m1=isLight?.74:.56,m2=isLight?.38:.26;
+  const a1=v<=50?b1*(v/50):b1+(m1-b1)*((v-50)/50);
+  const a2=v<=50?b2*(v/50):b2+(m2-b2)*((v-50)/50);
+  const rad=Math.round(540+(v<=50?180*(v/50):180+220*((v-50)/50)));
+  const st=document.documentElement.style;
+  st.setProperty("--ga1",a1.toFixed(3));
+  st.setProperty("--ga2",a2.toFixed(3));
+  st.setProperty("--gr",rad+"px");
+}
+function syncGlowUI(){
+  const valEl=$("#glval"),rng=$("#glrange");
+  if(valEl)valEl.textContent="%"+glowLevel;
+  if(rng){rng.value=String(glowLevel);rng.style.setProperty("--p",glowLevel+"%");}
+}
+function setGL(v,syncDom=false){
+  const n=Math.max(0,Math.min(100,Math.round(Number(v))));
+  glowLevel=Number.isFinite(n)?n:50;
+  applyGlowLevel();
+  try{localStorage.setItem("kimGlowLevel",String(glowLevel))}catch(e){}
+  if(syncDom)syncGlowUI();
+}
+function setFontSize(sz){
+  fontSize=sz==="lg"?"lg":"md";
+  if(fontSize==="lg")document.documentElement.dataset.fs="lg";
+  else delete document.documentElement.dataset.fs;
+  try{localStorage.setItem("kimFontSize",fontSize)}catch(e){}
+}
+function setReduceMotion(on){
+  reduceMotion=!!on;
+  if(reduceMotion)document.documentElement.dataset.rm="on";
+  else delete document.documentElement.dataset.rm;
+  try{localStorage.setItem("kimReduceMotion",reduceMotion?"on":"off")}catch(e){}
+}
+function toggleFontSize(){setFontSize(fontSize==="lg"?"md":"lg");render();}
+function toggleReduceMotion(){setReduceMotion(!reduceMotion);render();}
+const setT=t=>{
+  if(t==="safak")t="light";
+  if(!THEMES[t])t="dark";
+  theme=t;
+  document.documentElement.dataset.t=t;
+  const tc=document.querySelector('meta[name="theme-color"]');
+  if(tc)tc.setAttribute("content",t==="light"?"#f7f6f2":"#0b0b0e");
+  applyGlowLevel();
+  try{localStorage.setItem("kimT",t)}catch(e){}
+};
+const setG=g=>{if(!GLOWS[g])g="kehribar";glow=g;document.documentElement.dataset.g=g;try{localStorage.setItem("kimGlow",g)}catch(e){}};
+const toggleTheme=()=>setT(theme==="dark"?"light":"dark");
+async function installPwa(){
+  if(!deferredInstallPrompt)return;
+  try{
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+  }catch(e){}
+  deferredInstallPrompt=null;
+  render();
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;if(view==="menu"&&menuTab==="settings")render();});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(view==="menu"&&menuTab==="settings")render();});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});
+}
+try{const sgLvl=localStorage.getItem("kimGlowLevel");if(sgLvl!==null&&sgLvl!=="")setGL(Number(sgLvl));}catch(e){}
+try{setFontSize(localStorage.getItem("kimFontSize")||"md")}catch(e){}
+try{setReduceMotion(localStorage.getItem("kimReduceMotion")==="on")}catch(e){}
+try{setT(localStorage.getItem("kimT")||"dark")}catch(e){setT("dark")}
+try{setG(localStorage.getItem("kimGlow")||"kehribar")}catch(e){setG("kehribar")}
+render();
+</script>
+</body>
+</html>
