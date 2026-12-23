@@ -1,0 +1,20 @@
+{
+  "name": "Aklımdaki Kim?",
+  "short_name": "Aklımdaki Kim",
+  "description": "Aklından bir ünlü veya kurgusal karakter tut. Yapay zekâyla ya da arkadaşlarınla oyna.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "tr",
+  "background_color": "#0b0b0e",
+  "theme_color": "#0b0b0e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
